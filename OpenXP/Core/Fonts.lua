@@ -24,6 +24,8 @@ Fonts.LIST = {
     { key = "roboto", cyrillic = true, name = "Roboto", path = OWN .. "Roboto-Regular.ttf" },
     { key = "notosans", cyrillic = true, name = "Noto Sans", path = OWN .. "NotoSans-Regular.ttf" },
     { key = "firasans", cyrillic = true, name = "Fira Sans", path = OWN .. "FiraSans-Regular.ttf" },
+    { key = "barlowcond", name = "Barlow Condensed (FlareUI)", path = OWN .. "BarlowCondensed-Regular.ttf" },
+    { key = "robotocond", cyrillic = true, name = "Roboto Condensed (FlareUI)", path = OWN .. "RobotoCondensed-Regular.ttf" },
     { key = "friz", name = "Friz Quadrata (game text)", path = "Fonts\\FRIZQT__.TTF" },
     { key = "morpheus", name = "Morpheus (game, decorative)", path = "Fonts\\MORPHEUS.TTF" },
     { key = "skurri", name = "Skurri (game, decorative)", path = "Fonts\\SKURRI.TTF" },

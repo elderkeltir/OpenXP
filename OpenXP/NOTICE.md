@@ -289,3 +289,13 @@ The map, minimap, card and nameplate icons in `Media/Map` (sword, sack, cog,
 speech bubble, skull, chest, star, footsteps, house) are OpenXP's own drawings
 (`tools/make_objective_icons.py`). Earlier builds used three pfQuest icons
 (MIT); they are no longer included.
+
+## Bronze skin (FlareUI look)
+
+The Bronze skin (UI/Style.lua) follows the look of FlareUI's Quest Tracker,
+as shown by micfre's OXP-FUI (https://github.com/abridgforth/openxp-flareui,
+MIT). `Media/Skins/bronze_border.tga` is FlareUI-Frames.tga from FlareUI by
+Malkkav, bundled in OXP-FUI under MIT; see
+`Media/Skins/LICENSE-bronze_border.txt`. The Barlow Condensed (SIL OFL 1.1)
+and Roboto Condensed (Apache 2.0) fonts come from the same package; licences
+in `Media/Fonts/licenses/`.

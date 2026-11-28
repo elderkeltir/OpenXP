@@ -51,7 +51,7 @@ local C = Style.C
 local function rgb(r, g, b, a) return { r / 255, g / 255, b / 255, a or 1 } end
 local DEFAULT = {}
 for k, v in pairs(C) do DEFAULT[k] = { v[1], v[2], v[3], v[4] } end
-Style.SKIN_ORDER = { "midnight", "glass", "minimal", "classic", "ember", "forest" }
+Style.SKIN_ORDER = { "midnight", "glass", "minimal", "classic", "bronze", "ember", "forest" }
 Style.SKINS = {
     midnight = { name = "Midnight", header = 0.035, line = 0.07 },
     minimal = { name = "Minimal (no background)", header = 0, line = 0, frameless = true, outline = true,
@@ -67,6 +67,16 @@ Style.SKINS = {
                 raisedHover = rgb(62, 50, 31),
                 text = rgb(245, 236, 214), dim = rgb(196, 178, 142), faint = rgb(150, 134, 104),
                 blue = rgb(242, 195, 92), accentDark = rgb(120, 88, 30), accentHover = rgb(146, 108, 38) },
+    -- Bronze: FlareUI's Quest Tracker look (FlareUI by Malkkav, via micfre's
+    -- OXP-FUI, both MIT; see Media/Skins/LICENSE-bronze_border.txt): bronze
+    -- framed border, warm near-black fill, amber accent, gold titles.
+    bronze = { name = "Bronze (FlareUI)", header = 0.03, line = 0.10,
+               edge = { file = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Skins\\bronze_border", size = 16, inset = 3 },
+               bg = rgb(26, 20, 15, 0.94), bgSolid = rgb(28, 22, 16, 0.98), border = rgb(166, 125, 69, 1),
+               borderStrong = rgb(186, 142, 80, 1), panel = rgb(38, 30, 21), raised = rgb(52, 41, 28),
+               raisedHover = rgb(68, 53, 35),
+               text = rgb(226, 222, 214), dim = rgb(168, 156, 138), faint = rgb(124, 114, 100),
+               blue = rgb(204, 153, 87), accentDark = rgb(128, 97, 54), accentHover = rgb(166, 125, 69) },
     ember = { name = "Ember", header = 0.04, line = 0.08,
               bg = rgb(22, 13, 12, 0.94), bgSolid = rgb(24, 14, 13, 0.98), border = rgb(255, 112, 67, 0.28),
               borderStrong = rgb(255, 128, 86, 0.42), panel = rgb(36, 21, 18), raised = rgb(50, 29, 25),
@@ -171,17 +181,31 @@ end
 
 --- A 1px-bordered backdrop. opts.card: the background follows the card's
 --- Background slider (and vanishes in Minimal).
+--- opts.framed (and every card): the frame takes the skin's border art
+--- when it has one (Bronze), otherwise the 1px line.
 function Style.Backdrop(f, bg, border, opts)
-    f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1,
-                    insets = { left = 1, right = 1, top = 1, bottom = 1 } })
     bg, border = bg or C.bg, border or C.border
-    backdrops[f] = { bg, border, opts and opts.card }
+    backdrops[f] = { bg, border, opts and opts.card, opts and (opts.framed or opts.card) }
     Style.PaintBackdrop(f)
+end
+
+local function SetEdge(f, edge)
+    if f.oxpEdge == (edge or false) then return end
+    f.oxpEdge = edge or false
+    if edge then
+        local i = edge.inset or 3
+        f:SetBackdrop({ bgFile = WHITE, edgeFile = edge.file, edgeSize = edge.size or 16,
+                        insets = { left = i, right = i, top = i, bottom = i } })
+    else
+        f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1,
+                        insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+    end
 end
 
 function Style.PaintBackdrop(f)
     local spec = backdrops[f]
     if not spec then return end
+    SetEdge(f, spec[4] and not Style.skin.frameless and Style.skin.edge or nil)
     local bg, border = spec[1], spec[2]
     local a = bg[4] or 1
     local ba = border[4] or 1
@@ -993,7 +1017,7 @@ function Style.Window(name, width, height, title, subtitle)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    Style.Backdrop(f, C.bgSolid, C.border)
+    Style.Backdrop(f, C.bgSolid, C.border, { framed = true })
     if name and _G.UISpecialFrames then tinsert(_G.UISpecialFrames, name) end
     -- header
     f.header = f:CreateTexture(nil, "BACKGROUND", nil, 1)
