@@ -2,6 +2,7 @@
 -- rate OpenXP. WoW can't open web pages, so it shows links to copy into a
 -- browser; the bug link fills in the version, guide and step on GitHub's form.
 local _, OXP = ...
+local L = OXP.L
 
 local Feedback = {}
 OXP.Feedback = Feedback
@@ -31,14 +32,14 @@ function Feedback.BugInfo()
     local step = "N/A"
     if g then
         local _, total = OXP.Engine.GetProgress()
-        step = ("%d of %d"):format(OXP.Engine.GetPosition() or 0, total)
+        step = (L("%d of %d")):format(OXP.Engine.GetPosition() or 0, total)
     end
     local p = OXP.Player
     return {
         version = tostring(OXP.version),
         guide = g and (g.group .. ": " .. g.name) or "None",
         step = step,
-        character = ("%s %s, level %s"):format(tostring(p.race), tostring(p.class), tostring(p.level)),
+        character = (L("%s %s, level %s")):format(tostring(p.race), tostring(p.class), tostring(p.level)),
         zone = GetRealZoneText and GetRealZoneText() or "",
     }
 end

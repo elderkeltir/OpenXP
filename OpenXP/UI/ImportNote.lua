@@ -2,6 +2,7 @@
 -- put you, with "Find my place" (smart start) and "Go back" (to the step the
 -- import picked, after trying Find my place).
 local _, OXP = ...
+local L = OXP.L
 
 local Note = {}
 OXP.ImportNote = Note
@@ -44,11 +45,11 @@ end
 function Note.Text(r)
     local where
     if r.placed then
-        where = ("%s, step %d"):format(r.placed.name, r.step or 1)
+        where = (L("%s, step %d")):format(r.placed.name, r.step or 1)
     else
         where = L("no guide yet")
     end
-    local lines = { ("OpenXP 2.0: we moved you to %s."):format(where) }
+    local lines = { (L("OpenXP 2.0: we moved you to %s.")):format(where) }
     if r.smart then
         lines[#lines + 1] = L("2.0 has a new leveling route, so OpenXP picked your place from your quest log and finished quests.")
         lines[#lines + 1] = L("Want to finish on the old route? OpenXP 1.3.66 is still under Files on CurseForge.")

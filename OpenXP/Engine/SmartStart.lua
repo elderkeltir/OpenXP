@@ -11,6 +11,7 @@
 -- and every guide that accepts B does it right after turning in A, B is
 -- treated as needing A.
 local _, OXP = ...
+local L = OXP.L
 
 local SS = {}
 OXP.SmartStart = SS
@@ -466,7 +467,7 @@ function SS.Run(quiet)
     local level = SS.api.PlayerLevel()
     local guide, info = SS.PickGuide(SS.Candidates(), level, SS.api.ZoneName())
     if not guide then
-        if not quiet then OXP.Print("Smart start couldn't find a guide section for your level.") end
+        if not quiet then OXP.Print(L("Smart start couldn't find a guide section for your level.")) end
         return false
     end
     local current = OXP.Engine.GetGuide()
@@ -489,13 +490,13 @@ function SS.Run(quiet)
     SS.lastBlocked = blocked
 
     if not quiet then
-        OXP.Print("Smart start: %s, step %d. %d of %d quests already done.",
+        OXP.Print(L("Smart start: %s, step %d. %d of %d quests already done."),
             guide.name, OXP.Engine.PositionOf(start) or 1, info.done, info.total)
         if nGray > 0 then
-            OXP.Print("Skipped %d steps with quests too low for you (gray). Type /oxp catchup to see them.", nGray)
+            OXP.Print(L("Skipped %d steps with quests too low for you (gray). Type /oxp catchup to see them."), nGray)
         end
         if nBlocked > 0 then
-            OXP.Print("Skipped %d steps for %d quests whose earlier chain quests you haven't done. Type /oxp catchup to see them.",
+            OXP.Print(L("Skipped %d steps for %d quests whose earlier chain quests you haven't done. Type /oxp catchup to see them."),
                 nSkip, nBlocked)
         end
     end
@@ -563,20 +564,20 @@ end
 function SS.ShowCatchUp()
     local list = SS.SkippedChains()
     if #list == 0 then
-        return OXP.Print("No skipped quests or quest chains in your current guide section.")
+        return OXP.Print(L("No skipped quests or quest chains in your current guide section."))
     end
-    OXP.Print("%d skipped quest(s) in this guide section:", #list)
+    OXP.Print(L("%d skipped quest(s) in this guide section:"), #list)
     for _, e in ipairs(list) do
         local parts = {}
         for _, q in ipairs(e.missing or {}) do
             local where = PickupGuide(q)
-            parts[#parts + 1] = OXP.QuestDB.QuestName(q) .. (where and (" (picked up in " .. where .. ")") or "")
+            parts[#parts + 1] = OXP.QuestDB.QuestName(q) .. (where and L(" (picked up in %s)"):format(where) or "")
         end
-        local why = e.status == "chain" and "chain missed" or "skipped"
+        local why = e.status == "chain" and L("chain missed") or L("skipped")
         if #parts > 0 then
-            OXP.Print("Step %d, %s (%s). Needs first: %s", e.pos, OXP.QuestDB.QuestName(e.quest), why, table.concat(parts, ", "))
+            OXP.Print(L("Step %d, %s (%s). Needs first: %s"), e.pos, OXP.QuestDB.QuestName(e.quest), why, table.concat(parts, ", "))
         else
-            OXP.Print("Step %d, %s (%s). Click the step counter on the guide card to go back to it.",
+            OXP.Print(L("Step %d, %s (%s). Click the step counter on the guide card to go back to it."),
                 e.pos, OXP.QuestDB.QuestName(e.quest), why)
         end
     end
@@ -596,7 +597,7 @@ function SS.OnLogin(hasGuide)
     if not (hi and level > hi + 1) then return end
     if not SS.hinted then
         SS.hinted = true
-        OXP.Print("You're above this section's level. Type /oxp where to jump to the right section.")
+        OXP.Print(L("You're above this section's level. Type /oxp where to jump to the right section."))
     end
 end
 

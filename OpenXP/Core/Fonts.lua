@@ -73,11 +73,21 @@ function Fonts.Choices()
     return values, order
 end
 
---- Path of the chosen font, safe for this client's language.
+-- Fonts without Hungarian's ő and ű (Atkinson Hyperlegible's Latin set stops short).
+local NO_LATIN_EXT = { atkinson = true, atkinsonbold = true }
+
+--- Path of the chosen font, safe for this client's language and for the
+--- language OpenXP's text is in (Settings > Language can differ from the client).
 function Fonts.Path()
     local key = OXP.settings and OXP.settings.font or "default"
     local f = byKey[key]
+    local text = OXP.Locale and OXP.Locale.code or locale
     if f then
+        if text == "ruRU" and not f.cyrillic then
+            -- Russian text: the client's font on a Russian client, else a bundled one with Cyrillic
+            return locale == "ruRU" and ClientFont() or byKey.notosans.path
+        end
+        if text == "huHU" and NO_LATIN_EXT[key] then return DEFAULT_PATH end
         if not LATIN[locale] and not (locale == "ruRU" and f.cyrillic) then return ClientFont() end
         return f.path
     end

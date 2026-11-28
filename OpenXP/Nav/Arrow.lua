@@ -127,9 +127,9 @@ end)
 --- "123 yd", or "112 m" with Settings > Arrow > Distance in metres (GitHub #85).
 function Arrow.Distance(yards)
     if OXP.settings and OXP.settings.distanceUnit == "meters" then
-        return ("%d m"):format(math.floor(yards * 0.9144 + 0.5))
+        return (L("%d m")):format(math.floor(yards * 0.9144 + 0.5))
     end
-    return ("%d yd"):format(yards)
+    return (L("%d yd")):format(yards)
 end
 
 function Arrow.Refresh()

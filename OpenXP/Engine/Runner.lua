@@ -98,7 +98,7 @@ local function markEntries(steps)
             local before, j = Before(i)
             local after = After(i)
             goal.entry, goal.past = nil, nil
-            local text = OXP.Text.Strip(goal.text or ""):lower()
+            local text = OXP.Text.Strip(goal.textEn or goal.text or ""):lower()
             -- a dock, tram, portal or border on the way to the next zone:
             -- done once you're in that zone
             if after and after.zone ~= spot.zone then goal.past = after.zone end

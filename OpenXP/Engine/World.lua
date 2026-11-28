@@ -7,6 +7,18 @@ OXP.World = World
 
 local PlaceKey = OXP.Util.PlaceKey
 
+-- A guide names places in English; the game, in its own language. Every
+-- name the game may use for one (Core/Locale.lua).
+local function anyName(name, fn)
+    if fn(name) then return true end
+    local Locale = OXP.Locale
+    if not (Locale and Locale.GameNames) then return false end
+    for _, n in ipairs(Locale.GameNames(name)) do
+        if n ~= name and fn(n) then return true end
+    end
+    return false
+end
+
 ------------------------------------------------------------------------
 -- Zones
 ------------------------------------------------------------------------
@@ -38,7 +50,8 @@ end
 
 --- The player is in (or inside) the named zone, sub-zone or city.
 function World.InZone(name)
-    return World.CurrentPlaces()[PlaceKey(name) or ""] == true
+    local places = World.CurrentPlaces()
+    return anyName(name, function(n) return places[PlaceKey(n) or ""] == true end)
 end
 
 ------------------------------------------------------------------------
@@ -55,7 +68,11 @@ local function remember(name)
 end
 
 function World.KnowsFlightPath(name)
-    return OXP.char ~= nil and OXP.char.flightPaths[PlaceKey(name) or ""] == true
+    if OXP.char == nil then return false end
+    local known = OXP.char.flightPaths
+    return anyName(name, function(n)
+        return known[PlaceKey(n) or ""] == true or known[PlaceKey(n:match("^([^,]+),") or "") or ""] == true
+    end)
 end
 
 --- Record a flight path as learned (also called by the engine when the
@@ -93,11 +110,16 @@ end)
 
 --- Does a taxi map node ("Auberdine, Darkshore") stand for this place
 --- ("Auberdine")?
-function World.SameFlightPoint(node, name)
-    if not (node and name) then return false end
+local function sameFlightPoint(node, name)
     local want = PlaceKey(name)
     if not want or want == "" then return false end
     return PlaceKey(node) == want or PlaceKey(node:match("^([^,]+),") or "") == want
+        or PlaceKey(name:match("^([^,]+),") or "") == PlaceKey(node:match("^([^,]+),") or node)
+end
+
+function World.SameFlightPoint(node, name)
+    if not (node and name) then return false end
+    return anyName(name, function(n) return sameFlightPoint(node, n) end)
 end
 
 -- Taking a flight: TakeTaxiNode(i) says where to (hooked, so a flight
@@ -184,7 +206,8 @@ end
 
 function World.IsHearthAt(name)
     local bind = World.BindLocation()
-    return bind ~= nil and name ~= nil and PlaceKey(bind) == PlaceKey(name)
+    if bind == nil or name == nil then return false end
+    return anyName(name, function(n) return PlaceKey(bind) == PlaceKey(n) end)
 end
 
 OXP.On("HEARTHSTONE_BOUND", function() OXP.Send("HEARTH_CHANGED") end)

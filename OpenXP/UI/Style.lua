@@ -373,8 +373,10 @@ function Style.IconButton(parent, icon, tip, onClick, label)
         btn.label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         Style.FixedFont(btn.label, 13, "")
         btn.label:SetPoint("LEFT", btn.icon, "RIGHT", 6, 0)
-        btn.label:SetText(label)
+        btn.label:SetText(OXP.Relabel(label))
         Style.TextColor(btn.label, C.text)
+        -- built while OpenXP loads: relabel when Settings > Language differs from the client
+        OXP.Listen("LANGUAGE_CHANGED", function() btn.label:SetText(OXP.Relabel(label)) end)
     else
         btn.icon:SetPoint("CENTER")
         Style.Tint(btn.icon, { 0.80, 0.82, 0.88 })
@@ -382,7 +384,7 @@ function Style.IconButton(parent, icon, tip, onClick, label)
     btn:SetScript("OnEnter", function(self)
         if label then Style.Tint(self.bg, C.blue, 0.30) else self.bg:SetVertexColor(1, 1, 1, 0.08) end
         if not label then Style.Tint(self.icon, { 1, 1, 1 }) end
-        Tooltip(self, tip)
+        Tooltip(self, OXP.Relabel(tip))
     end)
     btn:SetScript("OnLeave", function(self)
         Idle(self)
@@ -433,11 +435,11 @@ function Style.TextButton(parent, text, tip, onClick, kind)
         self:SetWidth(math.max(70, (self.label:GetStringWidth() or 60) + 20))
         self:SetHeight(math.max(22, math.floor((self.label:GetStringHeight() or 12) + 10 + 0.5)))
     end
-    btn:SetLabel(text)
+    btn:SetLabel(OXP.Relabel(text))
     btn:SetKind(kind)
     btn:SetScript("OnEnter", function(self)
         self:Paint("hover")
-        if tip then Tooltip(self, tip) end
+        if tip then Tooltip(self, OXP.Relabel(tip)) end
     end)
     btn:SetScript("OnLeave", function(self)
         self:Paint("rest")

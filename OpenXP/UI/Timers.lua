@@ -45,7 +45,7 @@ function Timers.HearthLine(step)
     if OXP.settings.hearthReminder == false then return nil end
     local mentions = false
     for _, g in ipairs(step.goals or {}) do
-        local t = g.text and g.text:lower()
+        local t = (g.textEn or g.text) and (g.textEn or g.text):lower()
         if t and (t:find("hearthstone", 1, true) or t:find("hearth to", 1, true) or t:find("hearth back", 1, true))
             and not t:find("set your hearthstone", 1, true) then
             mentions = true

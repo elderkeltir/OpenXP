@@ -3,7 +3,9 @@
 
     python3 tools/package_2.py [out.zip]
 
-The zip holds OpenXP/ and, when it is there, OpenXP_Nav/ (the optional walking
+The zip holds OpenXP/, the language folders OpenXP_<locale>/ (each loads
+only when it is the language in use; tools/locale/build_languages.py makes
+them) and, when it is there, OpenXP_Nav/ (the optional walking
 paths SoupEngine makes, see docs/2.0/SOUPENGINE.md; SoupEngine's navexport
 --openxp copies it next to OpenXP/), exactly what goes in
 World of Warcraft/_forever_/Interface/AddOns: two addon folders in one download,
@@ -80,6 +82,9 @@ def main(argv):
     version = re.search(r"^## Version:\s*(\S+)", toc, re.M).group(1)
     out = argv[0] if argv else os.path.join(ROOT, "dist", "OpenXP-%s.zip" % version)
     addons = [ADDON] + ([os.path.join(ROOT, NAV)] if os.path.isdir(os.path.join(ROOT, NAV)) else [])
+    # the language folders (OpenXP_deDE, ...): load on demand, only the one in use loads
+    addons += [os.path.join(ROOT, d) for d in sorted(os.listdir(ROOT))
+               if re.fullmatch(r"OpenXP_[a-z]{2}[A-Z]{2}", d) and os.path.isdir(os.path.join(ROOT, d))]
     if len(addons) == 1:
         print("note: no %s/ next to OpenXP/, so the zip has no walking paths (see docs/2.0/SOUPENGINE.md)" % NAV)
     todo = []

@@ -12,6 +12,16 @@ local BLUE = "|cFF5AB8FF"
 -- Newest first.
 Welcome.CHANGELOG = {
     {
+        version = "2.0.10", date = "2026-11",
+        changes = {
+            "Languages are back: German, French, Spanish (Spain and Latin America), Portuguese (Brazil), Russian, Korean, Chinese (Simplified and Traditional), Italian and Hungarian. OpenXP follows your game's language; Settings > Guide card > Language picks another one (it changes after a reload).",
+            "Only the language you use is loaded, so the others take no memory. They come in the same download as language folders next to OpenXP (OpenXP_deDE and so on): keep them together.",
+            "Guide steps, menus, settings and messages are translated, and quest, NPC, item and place names are the game's own, so the target button and macros find the right NPC on every client.",
+            "Korean and Chinese need those game clients' fonts, so they can only be picked there. Hungarian and Italian have no game client: NPC and quest names stay as your client shows them.",
+            "Most guide sentences and the menus were translated by machine and checked for names and numbers. Spot something wrong? Report it with /oxp feedback and we'll fix it.",
+        },
+    },
+    {
         version = "2.0.9", date = "2026-11",
         changes = {
             "Arrow: no more spinning or turning back at zone borders on trips to another zone. Once you reach a border or flight master on the way, the arrow moves on and no longer points back at it.",

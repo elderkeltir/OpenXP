@@ -213,6 +213,8 @@ local PAGES = {
             for _, k in ipairs(order) do list[#list + 1] = { k, ((values[k] or k):gsub(" %(.*", "")) } end
             return list
         end, "default", function() OXP.Fonts.Changed() end)
+        Dropdown(p, "language", L("Language"), L("The language of OpenXP's guides, menus and the game's names in them. Automatic: the game's language."),
+            OXP.Locale.Choices, "auto", function() OXP.Locale.Changed() end)
         Dropdown(p, "fontOutline", L("Text outline"), L("An outline helps on bright backgrounds like snow."),
             { { "", L("None") }, { "OUTLINE", L("Thin") }, { "THICKOUTLINE", L("Thick") } }, "", function() OXP.Fonts.Changed() end)
         Heading(p, L("Behaviour"))
@@ -365,10 +367,10 @@ local function BuildPage(def)
     -- page title
     local title = Style.Text(page.content, 17, { 1, 1, 1 })
     title:SetPoint("TOPLEFT", S.xl, -S.xl)
-    title:SetText(def.title)
+    title:SetText(OXP.Relabel(def.title))
     local sub = Style.Text(page.content, 12, C.dim)
     sub:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-    sub:SetText(def.sub or "")
+    sub:SetText(def.sub and OXP.Relabel(def.sub) or "")
     page.y = S.xl + 46
     def.build(page)
     area:SetContentHeight(page.y + S.xl)
@@ -409,7 +411,7 @@ local function NavButton(def, i)
     Style.Fill(b.bar, C.blue)
     b.text = Style.Text(b, 13, C.dim)
     b.text:SetPoint("LEFT", 14, 0)
-    b.text:SetText(def.title)
+    b.text:SetText(OXP.Relabel(def.title))
     function b:SetSelected(on)
         self.selected = on
         Style.Fill(self.bg, on and C.raised or { 1, 1, 1, 0 })

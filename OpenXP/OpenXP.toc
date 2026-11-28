@@ -3,7 +3,7 @@
 ## Notes: Free, community-made leveling guides for WoW Forever
 ## Author: OpenXP contributors
 ## X-License: GPL-3.0 (see LICENSE; 1-20 guides adapted from PoleStar, see NOTICE.md)
-## Version: 2.0.9
+## Version: 2.0.10
 ## Category: Quests
 ## IconTexture: Interface\AddOns\OpenXP\Media\openxp_logo-64
 ## OptionalDeps: Questie
@@ -25,6 +25,7 @@ Core\Text.lua
 Core\Perf.lua
 Core\Slash.lua
 Core\SavedData.lua
+Core\Locale.lua
 Core\Player.lua
 Core\Fonts.lua
 
@@ -51,6 +52,7 @@ Data\QuestDB.lua
 Data\QuestDB_Fill.lua
 Data\PathHints.lua
 Data\Trainers.lua
+Data\PlaceAreas.lua
 
 # Nav: the arrow and everything it draws on
 Nav\Terrain.lua

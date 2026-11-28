@@ -125,7 +125,7 @@ Goals.Define("fp", {
 --- The town a "home" goal sets the hearthstone to: its name, or the end of
 --- "Set your Hearthstone to Astranaar".
 function Goals.HearthTarget(g)
-    return g.name or (g.text and g.text:match("[Hh]earthstone to (.-)%.?$"))
+    return g.name or ((g.textEn or g.text) and (g.textEn or g.text):match("[Hh]earthstone to (.-)%.?$"))
 end
 
 Goals.Define("home", {
@@ -161,8 +161,7 @@ end
 -- is loaded, Engine/Runner.lua), once you're out in that zone. Coming out of
 -- a tunnel a few dozen yards from the spot no longer leaves the guide
 -- waiting at the tunnel.
-local function InSubZone(g)
-    local name = g.text and OXP.Text.Strip(g.text)
+local function InSubZoneNamed(name)
     if not name or name == "" or not GetSubZoneText then return false end
     local key = OXP.Util.PlaceKey(name)
     if not key or key == "" then return false end
@@ -170,6 +169,12 @@ local function InSubZone(g)
     if here == "" then return false end
     -- "At Sen'jin Village", "Crossroads flight master": the place is in the name
     return here == key or here == key:gsub("^at ", "") or key:find("^" .. here:gsub("%p", "%%%0") .. " ") ~= nil
+end
+
+-- the text in your language first (the game names the subzone in it), then the English
+local function InSubZone(g)
+    return InSubZoneNamed(g.text and OXP.Text.Strip(g.text))
+        or (g.textEn ~= nil and InSubZoneNamed(OXP.Text.Strip(g.textEn)))
 end
 
 local function OutInZone(g)

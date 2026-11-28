@@ -313,7 +313,7 @@ function Card.GoalText(g, step)
                 if okind == "item" and list and #list > 0 and #list <= 2 then
                     local names = {}
                     for _, s in ipairs(list) do
-                        if s.kind == "NPC" and s.name then names[#names + 1] = s.name end
+                        if s.kind == "NPC" and s.name then names[#names + 1] = OXP.Locale.Name(s.name) end
                     end
                     if #names == #list then
                         return o.text .. " |cFF9EA3B3- " .. fmt(L("from %s"), table.concat(names, " " .. L("or") .. " ")) .. "|r"
@@ -349,7 +349,7 @@ function Card.GoalText(g, step)
         if step and OXP.Target and OXP.Target.Waypoints then
             for _, w in ipairs(OXP.Target.Waypoints(step)) do
                 if w.goal == g and w.trainer then
-                    return text .. " (|cOXP_FRIENDLY_" .. w.trainer[2] .. "|r)"
+                    return text .. " (|cOXP_FRIENDLY_" .. OXP.Locale.Name(w.trainer[2]) .. "|r)"
                 end
             end
         end
@@ -1774,7 +1774,7 @@ function Card.Enable()
         C_Timer.After(20, function()
             if _G.QuestieLoader or OXP.char.questieHint then return end
             OXP.char.questieHint = true
-            OXP.Print("Tip: install the free Questie addon and OpenXP will show quest chains, quest levels and \"Do the chain\" on steps you're missing. Everything else works without it.")
+            OXP.Print(L("Tip: install the free Questie addon and OpenXP will show quest chains, quest levels and \"Do the chain\" on steps you're missing. Everything else works without it."))
         end)
     end
 end

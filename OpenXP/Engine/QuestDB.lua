@@ -267,6 +267,13 @@ end
 
 function DB.QuestName(id)
     local info = DB.Info(id)
+    local Locale = OXP.Locale
+    if Locale and Locale.Active() then
+        -- the game's title in your language: the language folder's, or the
+        -- one the game itself has seen (only when it is the client's language)
+        local t = Locale.Quest(id) or (Locale.MatchesClient() and Quests.GetTitle(id))
+        if t then return t end
+    end
     return (info and info.n) or Quests.GetTitle(id) or ("#" .. id)
 end
 

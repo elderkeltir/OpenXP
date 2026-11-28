@@ -12,6 +12,7 @@ local ACCOUNT_DEFAULTS = {
         groupQuests = true,        -- show group (elite) quests when you're in a group (GitHub #101)      -- load a guide's #next when it is finished
         smartStartOnLogin = true,  -- at login far past your section: say how to find the right one (you stay on your step)
         debug = false,
+        language = "auto",         -- Settings > Language: "auto" (the game's) or a locale code (Core/Locale.lua)
         -- guide card
         cardShown = true,
         cardCollapsed = false,

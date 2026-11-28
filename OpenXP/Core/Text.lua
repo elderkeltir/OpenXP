@@ -8,11 +8,24 @@ local ADDON, OXP = ...
 local Text = {}
 OXP.Text = Text
 
---- Translate a UI string. 2.0 ships English only for now; this is the one
---- place a locale table plugs in later.
+--- Translate a UI string: the language folder Core/Locale.lua loaded puts
+--- its menu texts in OXP.locale.
+local english = {} -- translation -> the English it came from (OXP.Relabel)
+
 function OXP.L(s)
     local t = OXP.locale
-    return (t and t[s]) or s
+    local out = t and t[s]
+    if out then
+        english[out] = s
+        return out
+    end
+    return s
+end
+
+--- A text OXP.L gave earlier, in the language in use now (labels made while
+--- the addon loaded, before Settings > Language was known).
+function OXP.Relabel(s)
+    return OXP.L(english[s] or s)
 end
 
 Text.COLORS = {
@@ -26,6 +39,7 @@ Text.COLORS = {
 --- Guide text with its colour tags turned into game colours.
 function Text.Format(s)
     if not s then return s end
+    if OXP.Locale then s = OXP.Locale.Show(s) end -- the player's language, names filled in
     return (s:gsub("|cOXP_(%u+)_", function(kind)
         return "|c" .. (Text.COLORS[kind] or "FFFFFFFF")
     end))
@@ -35,6 +49,7 @@ end
 --- and comparisons).
 function Text.Strip(s)
     if not s then return "" end
+    if OXP.Locale then s = OXP.Locale.Resolve(s) end -- {area:id|...}: the game's name
     s = s:gsub("|cOXP_%u+_", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
     return s
 end

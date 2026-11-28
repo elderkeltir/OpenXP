@@ -278,9 +278,12 @@ local function FindZone(name)
     name = name:lower()
     local best
     for zoneName, id in pairs(Places.MAP_IDS) do
-        local z = zoneName:lower()
-        if z == name then return zoneName, id end
-        if not best and z:find(name, 1, true) == 1 then best = { zoneName, id } end
+        -- the English name, or the game's own on a non-English client
+        local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+        for _, z in ipairs({ zoneName:lower(), info and info.name and info.name:lower() or "" }) do
+            if z == name then return zoneName, id end
+            if z ~= "" and not best and z:find(name, 1, true) == 1 then best = { zoneName, id } end
+        end
     end
     if best then return best[1], best[2] end
 end
@@ -291,21 +294,21 @@ function PH.GoTo(args)
     if x then
         local _, _, map = Places.PlayerZone()
         local wx, wy, inst = Places.ToWorld(map, tonumber(x), tonumber(y))
-        if not wx then return OXP.Print("Couldn't place %s, %s on this map.", x, y) end
+        if not wx then return OXP.Print(L("Couldn't place %s, %s on this map."), x, y) end
         go = { wx = wx, wy = wy, instance = inst, map = map, title = fmt("%s, %s", x, y) }
     else
         local name, id = FindZone(args)
-        if not id then return OXP.Print("No zone called \"%s\". Try the full name, like /oxp path to Stonetalon Mountains.", args) end
+        if not id then return OXP.Print(L("No zone called \"%s\". Try the full name, like /oxp path to Stonetalon Mountains."), args) end
         local _, _, map = Places.PlayerZone()
-        if map == id then return OXP.Print("You're already in %s.", name) end
+        if map == id then return OXP.Print(L("You're already in %s."), name) end
         local wx, wy, inst = Places.ToWorld(id, 50, 50)
-        if not wx then return OXP.Print("Couldn't find %s on the map.", name) end
+        if not wx then return OXP.Print(L("Couldn't find %s on the map."), name) end
         go = { wx = wx, wy = wy, instance = inst, map = id, untilMap = id, title = name }
     end
     PH.go = go
     PH.Reset()
     OXP.Send("ARROW_CHANGED")
-    OXP.Print("The arrow now leads to %s, through any passes and tunnels it knows. /oxp path stop puts it back on the guide.", go.title)
+    OXP.Print(L("The arrow now leads to %s, through any passes and tunnels it knows. /oxp path stop puts it back on the guide."), go.title)
 end
 
 function PH.StopGo(arrived)
@@ -314,7 +317,7 @@ function PH.StopGo(arrived)
     PH.go = nil
     PH.Reset()
     OXP.Send("ARROW_CHANGED")
-    if arrived then OXP.Print("You've reached %s. The arrow is back on the guide.", title) end
+    if arrived then OXP.Print(L("You've reached %s. The arrow is back on the guide."), title) end
 end
 
 local function GoTick()
@@ -470,7 +473,7 @@ local function Finish()
         saved.passes[#saved.passes + 1] = { source = "recorded", inst = t.inst, from = rec.map, to = t.map,
                                             name = rec.label, pts = rec.pts, twoWay = true }
         PH.Changed()
-        return OXP.Print("Saved a %d-point pass toward the next zone.", #rec.pts)
+        return OXP.Print(L("Saved a %d-point pass toward the next zone."), #rec.pts)
     end
     local last = rec.pts[#rec.pts]
     local r = max(15, min(120, 0.6 * Dist(last[1], last[2], t.x, t.y)))
@@ -478,24 +481,24 @@ local function Finish()
         if a.source == "recorded" and a.inst == t.inst and Inside(a, t.x, t.y) then
             a.entrances[#a.entrances + 1] = rec.pts
             PH.Changed()
-            return OXP.Print("Added another way into %s (%d points).", a.name, #rec.pts)
+            return OXP.Print(L("Added another way into %s (%d points)."), a.name, #rec.pts)
         end
     end
     local name = rec.label or (t.title and OXP.Text.Strip(t.title)) or L("this spot")
     saved.areas[#saved.areas + 1] = { source = "recorded", inst = t.inst, indoor = rec.indoor, name = name,
                                       circles = { { t.x, t.y, r } }, entrances = { rec.pts } }
     PH.Changed()
-    OXP.Print("Saved a %d-point path to %s. The arrow uses it from now on.", #rec.pts, name)
+    OXP.Print(L("Saved a %d-point path to %s. The arrow uses it from now on."), #rec.pts, name)
 end
 
 local function Add(label)
     local t = OXP.Target and OXP.Target.Current()
     if not (t and t.wx) then
-        return OXP.Print("There's no arrow target right now. Start the step you need a path for, then try again.")
+        return OXP.Print(L("There's no arrow target right now. Start the step you need a path for, then try again."))
     end
     local px, py, inst = Places.Player()
     if not px then return end
-    if t.instance ~= inst then return OXP.Print("The arrow's target is on another continent.") end
+    if t.instance ~= inst then return OXP.Print(L("The arrow's target is on another continent.")) end
     if recording and (recording.target.x ~= t.wx or recording.target.y ~= t.wy) then Finish() end
     if not recording then
         local _, _, map = Places.PlayerZone()
@@ -504,7 +507,7 @@ local function Add(label)
     if label and label ~= "" then recording.label = recording.label or label end
     recording.indoor = IsIndoors and IsIndoors() and true or false
     recording.pts[#recording.pts + 1] = { px, py }
-    OXP.Print("Stepping stone %d saved. Walk to the next one and type /oxp path add again, or /oxp path done when you're there.",
+    OXP.Print(L("Stepping stone %d saved. Walk to the next one and type /oxp path add again, or /oxp path done when you're there."),
         #recording.pts)
 end
 
@@ -536,7 +539,7 @@ local function Clear()
     end
     PH.Changed()
     PH.Reset()
-    OXP.Print("Removed %d saved path(s) near you.", n)
+    OXP.Print(L("Removed %d saved path(s) near you."), n)
 end
 
 function PH.Command(args)
@@ -546,25 +549,25 @@ function PH.Command(args)
     if cmd == "add" then
         Add(rest)
     elseif cmd == "done" or cmd == "save" then
-        if not recording then return OXP.Print("Nothing recorded yet. Use /oxp path add first.") end
+        if not recording then return OXP.Print(L("Nothing recorded yet. Use /oxp path add first.")) end
         Finish()
     elseif cmd == "undo" then
         if recording and #recording.pts > 0 then
             table.remove(recording.pts)
-            return OXP.Print("Removed the last stepping stone (%d left).", #recording.pts)
+            return OXP.Print(L("Removed the last stepping stone (%d left)."), #recording.pts)
         end
-        OXP.Print("Nothing to undo.")
+        OXP.Print(L("Nothing to undo."))
     elseif cmd == "clear" then
         Clear()
     elseif cmd == "to" or cmd == "go" then
         if rest == "" then
-            return OXP.Print("Where to? For example /oxp path to Stonetalon Mountains, or /oxp path to 36.4 7.2 on this map.")
+            return OXP.Print(L("Where to? For example /oxp path to Stonetalon Mountains, or /oxp path to 36.4 7.2 on this map."))
         end
         PH.GoTo(rest)
     elseif cmd == "stop" then
-        if not PH.go then return OXP.Print("The arrow is already following the guide.") end
+        if not PH.go then return OXP.Print(L("The arrow is already following the guide.")) end
         PH.StopGo()
-        OXP.Print("The arrow is back on the guide.")
+        OXP.Print(L("The arrow is back on the guide."))
     elseif cmd == "off" or cmd == "on" then
         if saved then saved.off = cmd == "off" end
         PH.Reset()
@@ -575,12 +578,12 @@ function PH.Command(args)
             if a.source == "learned" then learned = learned + 1 else recorded = recorded + 1 end
         end
         recorded = recorded + #(saved and saved.passes or {})
-        OXP.Print("Arrow paths are %s. Built in: %d, learned: %d, recorded by you: %d.",
+        OXP.Print(L("Arrow paths are %s. Built in: %d, learned: %d, recorded by you: %d."),
             PH.IsOn() and "on" or "off", #(OXP.pathHintData or {}), learned, recorded)
-        print("  /oxp path add [name] - save where you stand as a stepping stone toward the arrow's target")
-        print("  /oxp path done - finish the path   /oxp path undo - drop the last stone")
-        print("  /oxp path to <zone> or <x y> - lead the arrow there (/oxp path stop to go back to the guide)")
-        print("  /oxp path clear - forget saved paths near you   /oxp path off|on")
+        print(L("  /oxp path add [name] - save where you stand as a stepping stone toward the arrow's target"))
+        print(L("  /oxp path done - finish the path   /oxp path undo - drop the last stone"))
+        print(L("  /oxp path to <zone> or <x y> - lead the arrow there (/oxp path stop to go back to the guide)"))
+        print(L("  /oxp path clear - forget saved paths near you   /oxp path off|on"))
     end
 end
 

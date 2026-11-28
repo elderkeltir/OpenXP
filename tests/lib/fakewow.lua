@@ -52,6 +52,7 @@ function FakeWoW.New(root, opts, saved)
         -- where the player stands: a fake world (see FakeHBD below)
         pos = { map = opts.map or 1429, x = opts.x or 50, y = opts.y or 50 },
         noObjectiveAPI = opts.noObjectiveAPI,
+        locale = opts.locale,  -- GetLocale(); nil: enUS
         collapsed = {},    -- [questID] = true: hidden under a collapsed header
         unloaded = {},     -- [questID] = true: in the log, details not loaded by the client yet
         specialItems = {}, -- [questID] = itemID: the quest log's usable quest item (GetQuestLogSpecialItemInfo)
@@ -275,7 +276,7 @@ function Game:InstallGlobals()
         for piece in (s .. sep):gmatch("(.-)" .. sep:gsub("%p", "%%%0")) do out[#out + 1] = piece end
         return unpack(out)
     end
-    GetLocale = function() return "enUS" end
+    GetLocale = function() return game.locale or "enUS" end
     GetCVar = function(name)
         local v = game.cvars[name]
         if v == false then return nil end
@@ -320,7 +321,11 @@ function Game:InstallGlobals()
         end,
     }
     GetTime = function() return game.now end
-    C_AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "test" or nil end }
+    C_AddOns = {
+        GetAddOnMetadata = function(_, field) return field == "Version" and "test" or nil end,
+        -- a load-on-demand folder next to OpenXP (OpenXP_deDE, ...): its .toc's files, its own namespace
+        LoadAddOn = function(name) return game:LoadOtherAddon(name) end,
+    }
 
     UnitName = function() return game.player.name end
     UnitFactionGroup = function() return game.player.faction, game.player.faction end
@@ -426,6 +431,28 @@ function Game:LoadFile(path)
     local chunk, err = loadstring(src, "@" .. path:sub(#self.root + 2))
     if not chunk then error(err) end
     chunk("OpenXP", self.ns)
+end
+
+function Game:LoadOtherAddon(name)
+    self.loadedAddons = self.loadedAddons or {}
+    if self.loadedAddons[name] ~= nil then return self.loadedAddons[name] end
+    -- only the language folders: tests set OpenXP_Nav up themselves
+    if not name:match("^OpenXP_%l%l%u%u$") then return false, "DISABLED" end
+    local dir = self.root .. "/" .. name
+    local toc = readFile(dir .. "/" .. name .. ".toc")
+    if not toc then self.loadedAddons[name] = false return false, "MISSING" end
+    local ns = {}
+    for line in toc:gmatch("[^\r\n]+") do
+        line = line:gsub("^%s+", ""):gsub("%s+$", "")
+        if line ~= "" and not line:match("^#") then
+            local path = dir .. "/" .. line:gsub("\\", "/")
+            local chunk, err = loadstring(readFile(path), "@" .. path:sub(#self.root + 2))
+            if not chunk then error(err) end
+            chunk(name, ns)
+        end
+    end
+    self.loadedAddons[name] = true
+    return true
 end
 
 function Game:LoadXml(path)

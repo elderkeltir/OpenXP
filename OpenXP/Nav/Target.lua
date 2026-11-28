@@ -9,6 +9,7 @@
 --   a baked walk                corners of SoupEngine's walk (Nav/WalkPaths.lua, needs OpenXP_Nav)
 --   caves, ridges, mountains    stepping stones (Nav/PathHints.lua, Nav/Terrain.lua)
 local _, OXP = ...
+local L = OXP.L
 
 local Target = {}
 OXP.Target = Target
@@ -250,7 +251,7 @@ function Target.TripLeg(base)
 end
 
 -- As a ghost, the arrow points at your corpse (GitHub #10; 2.0.4).
-local corpse = { title = "Your corpse", corpse = true }
+local corpse = { title = L("Your corpse"), corpse = true }
 local function XY(pos)
     if not pos then return nil end
     if pos.GetXY then return pos:GetXY() end
@@ -273,7 +274,7 @@ function Target.Corpse()
             if not wx then return nil end
             corpse.wx, corpse.wy, corpse.instance = wx, wy, inst
             corpse.map, corpse.x, corpse.y = map, x * 100, y * 100
-            corpse.title = OXP.L and OXP.L("Your corpse") or "Your corpse"
+            corpse.title = OXP.L and OXP.L("Your corpse") or L("Your corpse")
             corpse.real, corpse.focus = nil, nil
             return corpse
         end

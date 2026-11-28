@@ -16,9 +16,13 @@ local Engine, Style, L = OXP.Engine, OXP.Style, OXP.L
 local C = Style.C
 
 BINDING_HEADER_OPENXP = "OpenXP"
-_G["BINDING_NAME_CLICK OpenXPItemButton:LeftButton"] = "Use the quest item"
-_G["BINDING_NAME_CLICK OpenXPTargetButton:LeftButton"] = "Target the step's NPC or mob"
-_G["BINDING_NAME_CLICK OpenXPDeleteJunkButton:LeftButton"] = "Delete cheapest junk item"
+local function bindingNames()
+    _G["BINDING_NAME_CLICK OpenXPItemButton:LeftButton"] = OXP.L("Use the quest item")
+    _G["BINDING_NAME_CLICK OpenXPTargetButton:LeftButton"] = OXP.L("Target the step's NPC or mob")
+    _G["BINDING_NAME_CLICK OpenXPDeleteJunkButton:LeftButton"] = OXP.L("Delete cheapest junk item")
+end
+bindingNames()
+OXP.OnLoaded(bindingNames)   -- again once Settings > Language is known
 
 -- Bag and item calls: Classic Era 1.15 has both C_Container / C_Item and the
 -- old globals, other clients one or the other. Looked up on each call.

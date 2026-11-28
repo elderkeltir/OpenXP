@@ -10,6 +10,7 @@
 --   auto flight    on a "fly to" step, take that flight when the flight
 --                  master's map opens
 local _, OXP = ...
+local L = OXP.L
 
 local Auto = {}
 OXP.Automation = Auto
@@ -537,7 +538,7 @@ function Auto.SellJunk()
             if sold > 0 then
                 local coins = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString
                 local money = coins and coins(total) or (total .. "c")
-                print(("|cFF5AB8FFOpenXP:|r sold %d junk item%s for %s."):format(sold, sold == 1 and "" or "s", money))
+                print("|cFF5AB8FFOpenXP:|r " .. (sold == 1 and L("sold 1 junk item for %s.") or L("sold %d junk items for %s.")):format(sold == 1 and money or sold, money))
             end
             return
         end
@@ -585,7 +586,7 @@ function Auto.DeleteCheapestJunk(full)
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then return false end
     local e = Auto.CheapestJunk()
     if not e then
-        if not full then print("|cFF5AB8FFOpenXP:|r no junk to delete.") end
+        if not full then print("|cFF5AB8FFOpenXP:|r " .. L("no junk to delete.")) end
         return false
     end
     local pickup = (C_Container and C_Container.PickupContainerItem) or _G.PickupContainerItem
@@ -594,7 +595,7 @@ function Auto.DeleteCheapestJunk(full)
     link = link and link(e.bag, e.slot) or ("item " .. e.id)
     pickup(e.bag, e.slot)
     DeleteCursorItem()
-    print(("|cFF5AB8FFOpenXP:|r %s %s."):format(full and "bags full, deleted" or "deleted", link))
+    print(("|cFF5AB8FFOpenXP:|r %s %s."):format(full and L("bags full, deleted") or L("deleted"), link))
     Auto.last = "delete " .. e.id
     return true
 end
@@ -623,14 +624,14 @@ end
 --- /oxp junk: what "Sell junk" sees in your bags, and why an item is kept.
 function Auto.JunkReport()
     local P = function(s) print("|cFF5AB8FFOpenXP:|r " .. s) end
-    P(("Sell junk is %s."):format(OXP.settings.autoSellJunk == false and "OFF (Settings > Automation)" or "on"))
+    P((L("Sell junk is %s.")):format(OXP.settings.autoSellJunk == false and L("OFF (Settings > Automation)") or L("on")))
     local C = C_Container
     local slots = (C and C.GetContainerNumSlots) or _G.GetContainerNumSlots
     local idAt = (C and C.GetContainerItemID) or _G.GetContainerItemID
     local infoAt = (C and C.GetContainerItemInfo) or _G.GetContainerItemInfo
     local questAt = (C and C.GetContainerItemQuestInfo) or _G.GetContainerItemQuestInfo
     if not (slots and idAt and infoAt and ((C_Item and C_Item.GetItemInfo) or _G.GetItemInfo)) then
-        P("can't read your bags on this client.") return
+        P(L("can't read your bags on this client.")) return
     end
     local keep = GuideItems()
     local greys = 0
@@ -650,12 +651,12 @@ function Auto.JunkReport()
                     local isQuest = (type(q1) == "table" and (q1.isQuestItem or q1.questID)) or (type(q1) ~= "table" and (q1 or qq))
                     local why = {}
                     if quality ~= 0 then why[#why + 1] = "bag says quality " .. tostring(quality) end
-                    if keep[id] then why[#why + 1] = "the guide needs it" end
-                    if noValue then why[#why + 1] = "no sell value" end
-                    if isQuest then why[#why + 1] = "quest item" end
+                    if keep[id] then why[#why + 1] = L("the guide needs it") end
+                    if noValue then why[#why + 1] = L("no sell value") end
+                    if isQuest then why[#why + 1] = L("quest item") end
                     if type(price) ~= "number" then why[#why + 1] = "item info not loaded"
-                    elseif price <= 0 then why[#why + 1] = "price 0" end
-                    P(("%s (%d): %s"):format(name or "?", id, #why == 0 and "would sell" or ("kept, " .. table.concat(why, ", "))))
+                    elseif price <= 0 then why[#why + 1] = L("price 0") end
+                    P(("%s (%d): %s"):format(name or "?", id, #why == 0 and L("would sell") or (L("kept, ") .. table.concat(why, ", "))))
                 end
             end
         end

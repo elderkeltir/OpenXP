@@ -1,5 +1,6 @@
 -- /oxp and /openxp. Modules add their own words with OXP.AddCommand.
 local _, OXP = ...
+local L = OXP.L
 
 local commands, order = {}, {}
 
@@ -22,11 +23,11 @@ function OXP.RunCommand(msg)
     local c = commands[word]
     if c then return c.fn(rest or "") end
     if word ~= "" and word ~= "help" then
-        OXP.Print("Unknown command '%s'.", word)
+        OXP.Print(L("Unknown command '%s'."), word)
     end
-    OXP.Print("Commands:")
+    OXP.Print(L("Commands:"))
     for _, w in ipairs(order) do
-        if commands[w].help then print(("  /oxp %s - %s"):format(w, commands[w].help)) end
+        if commands[w].help then print(("  /oxp %s - %s"):format(w, L(commands[w].help))) end
     end
 end
 
@@ -52,12 +53,12 @@ OXP.AddCommand("mem", "show how much memory OpenXP and its maps use", function()
             OXP.Print("%s: %.1f MB", name, kb / 1024)
         end
     end
-    OXP.Print("Total: %.1f MB (the game frees unused memory on its own over time).", total / 1024)
+    OXP.Print(L("Total: %.1f MB (the game frees unused memory on its own over time)."), total / 1024)
 end)
 OXP.AddCommand("debug", "turn debug messages on or off", function()
     OXP.settings.debug = not OXP.settings.debug
-    OXP.Print("Debug messages %s.", OXP.settings.debug and "on" or "off")
+    OXP.Print(L("Debug messages %s."), OXP.settings.debug and L("on") or L("off"))
 end)
 OXP.AddCommand("version", "show the OpenXP version", function()
-    OXP.Print("Version %s.", OXP.version)
+    OXP.Print(L("Version %s."), OXP.version)
 end)
