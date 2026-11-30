@@ -209,7 +209,7 @@ Style.OnRepaint(Buttons.ApplySkin)
 -- Mobs whose objective is done drop off the list (Goals.NeededMobs).
 ------------------------------------------------------------------------
 
-local MAX_ROWS, ROW_H, ROW_W = 5, 26, 190
+local MAX_ROWS, ROW_H, ROW_W = 6, 26, 190
 local ENEMY, FRIEND = { 1, 112 / 255, 67 / 255 }, { 61 / 255, 187 / 255, 122 / 255 }
 local MAPICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Map\\"
 
@@ -530,13 +530,21 @@ function Buttons.WantedTargets()
     end
     local order = 0
     for _, step in ipairs(ActiveSteps()) do
+        -- the first mob of each objective is its main one; the rest (a rare,
+        -- a bigger cousin) only fill rows left over, so one objective's
+        -- extras never push another objective off the list (GitHub #161:
+        -- Bellygrub and Chatter took the Redridge Thrashers' row)
+        local firstOf = {}
         for _, m in ipairs(OXP.Goals.NeededMobs(step)) do
             order = order + 1
-            cand[#cand + 1] = { name = m.name, enemy = true, d = Dist(m.spot), order = order }
+            local key = m.goal or step
+            local main = not firstOf[key]
+            firstOf[key] = true
+            cand[#cand + 1] = { name = m.name, enemy = true, d = Dist(m.spot), order = order, main = main }
         end
         for _, t in ipairs(OXP.Goals.TalkTargets(step)) do
             order = order + 1
-            cand[#cand + 1] = { name = t.name, enemy = false, d = Dist(t.spot), order = order }
+            cand[#cand + 1] = { name = t.name, enemy = false, d = Dist(t.spot), order = order, main = true }
         end
     end
     -- spots within 40 yards of each other count as the same place (the
@@ -546,12 +554,17 @@ function Buttons.WantedTargets()
         if da ~= db then return da < db end
         return a.order < b.order
     end)
-    local out, seen = {}, {}
-    for _, c in ipairs(cand) do
-        if not seen[c.name] and #out < MAX_ROWS then
-            seen[c.name] = true
-            out[#out + 1] = { name = c.name, enemy = c.enemy }
+    local pick, seen, n = {}, {}, 0
+    for pass = 1, 2 do
+        for i, c in ipairs(cand) do
+            if not seen[c.name] and n < MAX_ROWS and (pass == 2 or c.main) then
+                seen[c.name], pick[i], n = true, true, n + 1
+            end
         end
+    end
+    local out = {}
+    for i, c in ipairs(cand) do
+        if pick[i] then out[#out + 1] = { name = c.name, enemy = c.enemy } end
     end
     return out
 end

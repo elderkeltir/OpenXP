@@ -113,6 +113,18 @@ local function Waypoints(step)
                 list[#list + 1] = cur
                 if k == "reach" then cur.owned[1] = g end
             end
+        elseif k == "fly" and g.wx and g.inst then
+            -- where the flight lands: the arrow's spot only while you can't
+            -- take the flight (no flight path there: GitHub #171), when the
+            -- way to the flight master is skipped (Goals.lua)
+            local map = Engine and Engine.FlightZone and Engine.FlightZone(g.name)
+            local x, y
+            if map then x, y = Places.ToZone(g.wx, g.wy, map, true) end
+            if x then
+                list[#list + 1] = { goal = g, owned = { g }, fly = g,
+                    spot = { map = map, x = x, y = y, wx = g.wx, wy = g.wy, instance = g.inst, goal = g } }
+            end
+            cur = nil
         elseif cur and OXP.Goals.Blocks(k) then
             cur.owned[#cur.owned + 1] = g
         end
@@ -125,6 +137,8 @@ Target.Waypoints = Waypoints
 -- Is every goal this waypoint belongs to done (or skipped)? nil for a
 -- waypoint with no goal of its own.
 local function GoalsDone(w, marks)
+    -- a flight's landing spot counts only while the flight is out of reach
+    if w.fly and not OXP.Goals.FlightUnknown(w.fly, marks) then return true end
     if #w.owned == 0 then return nil end
     for _, g in ipairs(w.owned) do
         if OXP.Goals.State(g, marks) == "todo" then return false end
@@ -176,6 +190,12 @@ function Target.StepWaypoint(step, live)
         if done == false or (done == nil and not (live and passed[w.goal])) then
             return w, i
         end
+    end
+    -- all passed: the last one (not a flight's landing spot you can fly to:
+    -- the arrow stays on the flight master)
+    for i = #list, 1, -1 do
+        local w = list[i]
+        if not (w.fly and not OXP.Goals.FlightUnknown(w.fly, step.marks)) then return w, i end
     end
     return list[#list], #list
 end

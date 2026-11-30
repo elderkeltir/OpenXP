@@ -60,9 +60,21 @@ end
 -- the giver): its lines don't hold the guide up. Only what the game shows
 -- counts, never our data alone: the data is wrong for some quests (it has
 -- Durotar's Cutting Teeth needing The New Horde).
+-- A breadcrumb is gone too once you have (or have done) the quest it leads
+-- to: Eagan Peltskinner after taking Wolves Across the Border straight from
+-- Eagan (GitHub #165), Trollbane once Hints of a New Plague? is done (#167).
+local function breadcrumbGone(q)
+    local DB = OXP.QuestDB
+    local to = DB and DB.BreadcrumbFor and DB.BreadcrumbFor(q)
+    if not to or to == q then return false end
+    if Quests.IsOnQuest(q) or Quests.IsTurnedIn(q) then return false end
+    return Quests.IsOnQuest(to) or Quests.IsTurnedIn(to)
+end
+
 local function outOfReach(q)
     local list = OXP.char and OXP.char.notOffered
-    return list ~= nil and list[q] == true
+    if list ~= nil and list[q] == true then return true end
+    return breadcrumbGone(q)
 end
 Goals.OutOfReach = outOfReach
 
@@ -186,11 +198,23 @@ local function OutInZone(g)
     return g.entry and map == OXP.Places.MapID(g.zone) or false
 end
 
+--- A "fly to" goal whose flight path you don't have (once OpenXP knows
+--- your flight paths: any flight master's map opened), not taken yet.
+function Goals.FlightUnknown(g, marks)
+    if not (g and g[1] == "fly" and g.name) or (marks and marks[g]) then return false end
+    local known = OXP.char and OXP.char.flightPaths
+    if not (known and next(known)) then return false end
+    return not World.KnowsFlightPath(g.name)
+end
+
 Goals.Define("reach", {
     fields = { "zone", "x", "y" },
     position = true,
     state = function(g, marks)
         if marks[g] then return "done" end
+        -- the way to a flight master for a flight you can't take yet: the
+        -- arrow goes to where the flight lands instead (GitHub #171)
+        if g.toFly and Goals.FlightUnknown(g.toFly, marks) then return "skip" end
         if near(g, g.radius or 25) or InSubZone(g) or OutInZone(g) then
             marks[g] = true
             return "done"

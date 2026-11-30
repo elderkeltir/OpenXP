@@ -49,6 +49,28 @@ def bits(mask):
     return out
 
 
+def guide_zones():
+    """{NPC name: {ui_map, ...}} from the leveling guides: the zone of the goto before each
+    "target" line, where the guide sends you to talk to that NPC."""
+    import re
+    out = {}
+    for faction in ("Alliance", "Horde"):
+        path = os.path.join(ROOT, "OpenXP", "Guides", "Leveling", faction, "PoleStar-01-60.lua")
+        if not os.path.exists(path):
+            continue
+        zone = None
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                m = re.search(r'"goto",[^}]*zone = "(\d+)"', line)
+                if m:
+                    zone = int(m.group(1))
+                    continue
+                m = re.search(r'"target", name = "((?:[^"\\]|\\.)*)"', line)
+                if m and zone:
+                    out.setdefault(m.group(1).replace('\\"', '"'), set()).add(zone)
+    return out
+
+
 def main(argv):
     src = DEFAULT_SRC
     if argv[:1] == ["--src"]:
@@ -96,17 +118,24 @@ def main(argv):
 
     frames = list(rows(src, "ui_map"))
 
-    def to_map(cmap, x, y):
-        """World point (x north, y west) on continent map -> (ui_map, x%, y%), smallest frame holding it."""
+    hints = guide_zones()
+
+    def to_map(cmap, x, y, name=None):
+        """World point (x north, y west) on continent map -> (ui_map, x%, y%): the smallest frame
+        holding it, or one the guides name for this NPC. Zone frames are rectangles that overlap
+        their neighbours, and the smallest isn't always the right one: Auberdine's Gwennyth
+        Bly'Leggonde fell in Felwood's frame and her map pin showed there (GitHub #166)."""
         best = None
+        want = hints.get(name, ())
         for f in frames:
             if f["map"] != cmap:
                 continue
             if not (f["right"] <= y <= f["left"] and f["bottom"] <= x <= f["top"]):
                 continue
             area = (f["left"] - f["right"]) * (f["top"] - f["bottom"])
-            if best is None or area < best[0]:
-                best = (area, f)
+            key = (f["ui_map"] not in want, area)
+            if best is None or key < best[0]:
+                best = (key, f)
         if not best:
             return None
         f = best[1]
@@ -117,7 +146,7 @@ def main(argv):
     for r in rows(src, "spawn"):
         kind = r["kind"]
         if kind in spawns and r["id"] in want[kind]:
-            m = to_map(r["map"], r["x"], r["y"])
+            m = to_map(r["map"], r["x"], r["y"], names[kind].get(r["id"]) if kind == "npc" else None)
             if m:
                 pts = spawns[kind][r["id"]][m[0]]
                 p = (round(m[1], 1), round(m[2], 1))

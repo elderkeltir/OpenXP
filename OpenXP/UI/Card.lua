@@ -410,7 +410,35 @@ function Card.UnknownFlight(g, step)
     if not (known and next(known)) then return nil end
     if OXP.World.KnowsFlightPath(g.name) then return nil end
     if OXP.Goals.State(g, step and step.marks or {}) ~= "todo" then return nil end
+    -- the flight path you have nearest where this flight lands (GitHub #171:
+    -- Southshore for Aerie Peak)
+    local near = Card.NearestKnownFlight(g)
+    if near then
+        return "|cFFF2C35C" .. fmt(L("You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive."), g.name, near) .. "|r"
+    end
     return "|cFFF2C35C" .. fmt(L("You don't have the %s flight path yet: go there another way (the arrow leads you), and get it when you arrive."), g.name) .. "|r"
+end
+
+--- The flight master you know nearest where "fly to" goal g lands (its
+--- place name, "Southshore"), when it is nearer than where you stand; nil
+--- otherwise.
+function Card.NearestKnownFlight(g)
+    local nodes = OXP.flightData and OXP.flightData.nodes
+    if not (nodes and g.wx and g.inst) then return nil end
+    local faction = OXP.Player and OXP.Player.faction
+    faction = faction == "Alliance" and "A" or faction == "Horde" and "H" or nil
+    local best, bd
+    for _, n in pairs(nodes) do
+        if n.inst == g.inst and (not faction or n.faction == faction or n.faction == "B")
+            and OXP.World.KnowsFlightPath(n.name) then
+            local d = OXP.Places.Distance(g.wx, g.wy, n.wx, n.wy)
+            if not bd or d < bd then best, bd = n, d end
+        end
+    end
+    if not best then return nil end
+    local px, py, inst = OXP.Places.Player()
+    if px and inst == g.inst and OXP.Places.Distance(px, py, g.wx, g.wy) <= bd then return nil end
+    return best.name:match("^([^,]+)") or best.name
 end
 
 --- A step for a group (elite) quest: shown only in a group or once you

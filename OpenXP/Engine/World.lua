@@ -89,21 +89,71 @@ local function forget(name)
     if place then OXP.char.flightPaths[PlaceKey(place)] = nil end
 end
 
+-- The taxi map's names are in the client's language ("Оргриммар, Дуротар"),
+-- the guides' in English: on another language's client no flight path ever
+-- counted as learned (GitHub #169, Russian). Each node is matched to
+-- Data/Flights.lua by its node id, or else by where it stands, and is known
+-- by that English name. A flight master missing from the data (Forever's
+-- own) keeps the client's name.
+local taxiByIndex
+local function TaxiNodeIDs()
+    local out = {}
+    local mapID = GetTaxiMapID and GetTaxiMapID()
+    if mapID and C_TaxiMap and C_TaxiMap.GetAllTaxiNodes then
+        local ok, list = pcall(C_TaxiMap.GetAllTaxiNodes, mapID)
+        for _, node in ipairs(ok and list or {}) do
+            if node.slotIndex and node.nodeID then out[node.slotIndex] = node.nodeID end
+        end
+    end
+    return out, mapID
+end
+
+--- The English (Data/Flights.lua) name of taxi map node `i`, else the
+--- game's own name for it.
+function World.TaxiNodeEnglishName(i)
+    local own = TaxiNodeName and TaxiNodeName(i)
+    local nodes = OXP.flightData and OXP.flightData.nodes
+    if not nodes then return own end
+    if not taxiByIndex then taxiByIndex = { TaxiNodeIDs() } end
+    local ids, mapID = taxiByIndex[1], taxiByIndex[2]
+    local id = ids[i]
+    if id and nodes[id] then return nodes[id].name end
+    -- no node id: the data's flight master nearest where this one stands
+    if mapID and TaxiNodePosition and OXP.Places then
+        local x, y = TaxiNodePosition(i)
+        local wx, wy, inst = x and OXP.Places.ToWorld(mapID, x * 100, y * 100)
+        if wx then
+            local best, bd
+            for _, n in pairs(nodes) do
+                if n.inst == inst then
+                    local d = OXP.Places.Distance(wx, wy, n.wx, n.wy)
+                    if d <= 150 and (not bd or d < bd) then best, bd = n, d end
+                end
+            end
+            if best then return best.name end
+        end
+    end
+    return own
+end
+
+OXP.On("TAXIMAP_CLOSED", function() taxiByIndex = nil end)
+
 -- The taxi map lists this continent's flight masters. CURRENT and REACHABLE
 -- ones are yours; DISTANT (and NONE) ones are listed too but not proven
 -- discovered (a Human was sent to fly to Thelsamar it had never visited,
 -- GitHub #154), so they don't count, and one counted before is dropped.
 OXP.On("TAXIMAP_OPENED", function()
+    taxiByIndex = nil
     local n = NumTaxiNodes and NumTaxiNodes() or 0
     for i = 1, n do
         local kind = TaxiNodeGetType(i)
         if kind == "CURRENT" or kind == "REACHABLE" then
-            remember(TaxiNodeName(i))
+            remember(World.TaxiNodeEnglishName(i))
         end
     end
     for i = 1, n do
         local kind = TaxiNodeGetType(i)
-        if kind == "DISTANT" or kind == "NONE" then forget(TaxiNodeName(i)) end
+        if kind == "DISTANT" or kind == "NONE" then forget(World.TaxiNodeEnglishName(i)) end
     end
     OXP.Send("FLIGHTPATHS_CHANGED")
 end)
@@ -162,7 +212,7 @@ end
 
 if hooksecurefunc and _G.TakeTaxiNode then
     hooksecurefunc("TakeTaxiNode", function(index)
-        World.taxi.dest = TaxiNodeName and TaxiNodeName(index) or nil
+        World.taxi.dest = World.TaxiNodeEnglishName(index)
         World.taxi.at = GetTime and GetTime() or 0
         World.taxi.started = false
         -- usually already on the taxi by the next frame; checked again

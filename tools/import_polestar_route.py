@@ -417,6 +417,194 @@ def fix_isosprings(out):
                           "south-east of the house.")
 
 
+def _goal_block(goals, k):
+    """(start, end) of the goto + goal + target lines around goals[k]."""
+    start = k - 1 if k > 0 and goals[k - 1].get(1) == "goto" else k
+    end = k + 1
+    while end < len(goals) and goals[end].get(1) in ("target", "mob"):
+        end += 1
+    return start, end
+
+
+def fix_water_survey(out):
+    """GitHub #175 (2026-11-30): Horde 46-48 Tanaris & Searing Gorge sends you
+    to Sandsorrow Watch for Gadgetzan Water Survey (992), taken on the first
+    Tanaris visit (42-46). Without it you rode all the way back to Gadgetzan:
+    the Gadgetzan step now offers it too (done already if you have it)."""
+    g = next((g for g in out if g["name"] == "46-48 Tanaris & Searing Gorge"), None)
+    if not g:
+        return
+    st = next(st for st in g["steps"] if first_text(st) == "Gadgetzan"
+              and any(x.get(1) == "accept" and x.get("quest") == 3362 for x in st["goals"]))
+    assert not any(x.get("quest") == 992 for x in st["goals"])
+    st["goals"] += [{1: "goto", "x": 50.21, "y": 27.48, "zone": "1446"},
+                    {1: "accept", "quest": 992,
+                     "text": "Accept Gadgetzan Water Survey (|cOXP_FRIENDLY_Senior Surveyor Fizzledowser|r, "
+                             "west side of town, on your way out: if you don't have it from your first visit)"},
+                    {1: "target", "name": "Senior Surveyor Fizzledowser"}]
+
+
+def fix_washed_ashore(out):
+    """GitHub #164 (2026-11-30): Night Elves take Washed Ashore (3524) at the
+    end of their Teldrassil guide; the Night Elf 12-14 Darkshore guide had
+    the pickup and the bones only for the other races, so a Night Elf who
+    skipped it was sent straight to the turtle of Washed Ashore part 2
+    (4681). Those steps are for Night Elves too now (done already for one
+    who did them in Teldrassil), and the turtle step hands in part 1 and
+    takes part 2 first."""
+    g = next((g for g in out if g["name"] == "12-14 Darkshore" and g["only"] == "NightElf"), None)
+    if not g:
+        return
+    steps = g["steps"]
+    n = 0
+    for st in steps[:3]:
+        if st.get("only") == "Human/Dwarf/Gnome/Skyborne":
+            del st["only"]
+            n += 1
+    assert n == 3, n
+    turtle = next(st for st in steps if first_text(st) == "The skeletal turtle")
+    gw = {1: "goto", "x": 36.62, "y": 45.59, "zone": "1439"}
+    turtle["goals"][1:1] = [dict(gw), {1: "turnin", "quest": 3524, "text": "Turn in Washed Ashore"},
+                            {1: "target", "name": "Gwennyth Bly'Leggonde"},
+                            dict(gw), {1: "accept", "quest": 4681, "text": "Accept Washed Ashore (part 2)"},
+                            {1: "target", "name": "Gwennyth Bly'Leggonde"}]
+
+
+def fix_soothing_spices(out):
+    """GitHub #163 (2026-11-30): Alliance 30-33 told you to buy one Soothing
+    Spices at Southshore twice; the second line (a reminder, which never
+    ticks off) came after you had bought it. The second one goes. Horde
+    named its vendor "None"."""
+    g = next((g for g in out if g["name"] == "30-33 Wetlands & Hillsbrad Foothills"), None)
+    if g:
+        seen = False
+        for st in g["steps"]:
+            goals = st["goals"]
+            for k, x in enumerate(goals):
+                if x.get(1) in ("collect", "item") and x.get("item") == 3713:
+                    if seen and x.get(1) == "item":
+                        a, b = _goal_block(goals, k)
+                        del goals[a:b]
+                        break
+                    seen = True
+    for g in out:
+        for st in g["steps"]:
+            for x in st["goals"]:
+                if "from |cOXP_FRIENDLY_None|r " in x.get("text", ""):
+                    x["text"] = x["text"].replace("from |cOXP_FRIENDLY_None|r ", "from a trade goods vendor ")
+
+
+def fix_thrashers(out):
+    """GitHub #161 (2026-11-30): the Redridge Thrashers for Show of Force share
+    their spawns with the Mongrels and Poachers: say so."""
+    g = next((g for g in out if g["name"] == "17-21 Loch Modan, Redridge Mountains & Westfall"), None)
+    if not g:
+        return
+    for st in g["steps"]:
+        for x in st["goals"]:
+            if x.get(1) == "text" and x.get("text", "").startswith("Redridge Mongrels and Thrashers hold the hills"):
+                x["text"] += (" The Thrashers share their spawns with the Mongrels and Poachers: killing those "
+                              "makes room for more Thrashers.")
+                return
+    raise SystemExit("fix_thrashers: Redridge step not found")
+
+
+def fix_acolyte(out):
+    """GitHub #160 (2026-11-30): the warlock's "Choose an acolyte" step waited
+    for both Shard of a Felhound (4962) and Shard of an Infernal (4963), but
+    you can take only one. Both pickups are optional now: the step ends with
+    either one (Runner: a step of only optional pickups waits for one), and
+    the one you took is the one the guide follows (fix_optional_followups)."""
+    for g in out:
+        for st in g["steps"]:
+            for x in st["goals"]:
+                if x.get(1) == "accept" and x.get("quest") in (4962, 4963):
+                    x["optional"] = True
+
+
+def fix_daily_delivery(out):
+    """GitHub #168 (2026-11-30): Einar Stonegrip doesn't offer Daily Delivery
+    (469) once Young Crocolisk Skins (484, James Halloran) is handed in, a
+    known Forever bug, and the guide does 484 first. The Einar step shows
+    only while 484 isn't handed in, and Daily Delivery is optional."""
+    for g in out:
+        for st in g["steps"]:
+            for x in st["goals"]:
+                if x.get(1) == "accept" and x.get("quest") == 469:
+                    x["optional"] = True
+                    if [y.get(1) for y in st["goals"] if y.get(1) not in ("text", "goto", "target")] == ["accept"]:
+                        st["when"] = list(st.get("when") or []) + [{1: "turnedin", "quest": 484, "neg": True}]
+
+
+def fix_trollbane(out):
+    """GitHub #167 (2026-11-30): Nimboya's Trollbane (638) is only a breadcrumb
+    to Sigil of Strom in Arathi; a player who couldn't get it was stuck at
+    Grom'gol. It's optional now (its hand-in too)."""
+    for g in out:
+        for st in g["steps"]:
+            for x in st["goals"]:
+                if x.get(1) == "accept" and x.get("quest") == 638:
+                    x["optional"] = True
+
+
+def fix_tooga(out):
+    """GitHub #170 (2026-11-30): Tooga's escort (1560) is a long wait when
+    someone else has just taken him. He's picked up at the end of the
+    Thistleshrub step now, as an optional quest (no wait when he isn't
+    there), and the escort step shows only once you have him."""
+    g = next((g for g in out if g["name"] == "45-47 Tanaris"), None)
+    if not g:
+        return
+    steps = g["steps"]
+    i = next(i for i, st in enumerate(steps) if any(x.get(1) == "accept" and x.get("quest") == 1560
+                                                   for x in st["goals"]))
+    esc, prev = steps[i], steps[i - 1]
+    assert any(x.get("quest") == 3362 for x in prev["goals"]), "Tooga: the step before isn't Thistleshrub"
+    goals = esc["goals"]
+    k = next(k for k, x in enumerate(goals) if x.get(1) == "accept" and x.get("quest") == 1560)
+    a, b = _goal_block(goals, k)
+    moved = goals[a:b]
+    del goals[a:b]
+    for x in moved:
+        if x.get(1) == "accept":
+            x["optional"] = True
+            x["text"] = ("Accept Tooga's Quest (optional: |cOXP_FRIENDLY_Tooga|r the turtle, north end of the valley; "
+                         "not there? someone has him: skip it and move on)")
+    prev["goals"] += moved
+    esc["when"] = list(esc.get("when") or []) + [{1: "onquest", "quests": [1560]}]
+
+
+def fix_feralas_book(out):
+    """GitHub #172 (2026-11-30): Feralas: A History isn't on Daryn Lightwind's
+    table but on the floor at the back of the room (the spot was right)."""
+    for g in out:
+        for st in g["steps"]:
+            for x in st["goals"]:
+                if x.get(1) == "accept" and x.get("quest") == 2940:
+                    x["text"] = "Accept Feralas: A History (the book on the floor at the back of her room)"
+
+
+def fix_rogue_boat(out):
+    """GitHub #174 (Matt OK'd, 2026-11-30): 11-17 Westfall ends with Fishin'
+    Time in Stormwind and the boat to Auberdine; the rogue class quests
+    (Hulfdan in Ironforge, Renzik in Stormwind, Lucius in Redridge) came
+    after the boat, so a rogue was sent back from Darkshore. The boat is the
+    guide's last step now (a new step at the end: saved places don't move),
+    after the class quests. Druids keep the boat first (their class quests
+    are in Teldrassil and Moonglade)."""
+    g = next((g for g in out if g["name"] == "11-17 Westfall"), None)
+    if not g:
+        return
+    fish = next(st for st in g["steps"] if first_text(st) == "Fishin' Time")
+    boat = fish["goals"][-1]
+    assert boat.get(1) == "reach" and "Boat to Auberdine" in boat.get("text", ""), boat
+    boat["only"] = "Druid"
+    g["steps"].append({"only": "!Druid", "goals": [
+        {1: "text", "text": "|cOXP_PICK_Boat to Auberdine|r"},
+        {1: "text", "text": "The boat to Auberdine leaves from Stormwind Harbor, west of the Cathedral."},
+        dict((k, v) for k, v in boat.items() if k != "only")]})
+
+
 RACE_IDS = {1: "Human", 2: "Orc", 3: "Dwarf", 4: "NightElf", 5: "Scourge", 6: "Tauren", 7: "Gnome",
             8: "Troll", 33: "Skyborne", 34: "Skyborne"}
 QUEST_GOALS = ("accept", "turnin", "complete", "finish")
@@ -603,9 +791,12 @@ def fix_other_start_class(out, faction, conv, guides):
         print("   %s %s (%s): +%d steps, %s for %s" % (faction, last["name"], last["only"], len(new), cg["id"],
                                                      "/".join(rs)))
 
-ROUTE_FIXES = {"Horde": [fix_bloodsail, fix_snapjaw, fix_betrayed],
+ROUTE_FIXES = {"Horde": [fix_bloodsail, fix_snapjaw, fix_betrayed, fix_water_survey, fix_soothing_spices, fix_acolyte,
+                         fix_trollbane],
                "Alliance": [fix_fiora, fix_malin, fix_rest_relaxation, fix_apples, fix_thistle_bear, fix_james_hyal,
-                            fix_yetis, fix_fly_ironforge, fix_snouts, fix_isosprings]}
+                            fix_yetis, fix_fly_ironforge, fix_snouts, fix_isosprings, fix_washed_ashore,
+                            fix_soothing_spices, fix_thrashers, fix_daily_delivery, fix_tooga, fix_feralas_book,
+                            fix_rogue_boat]}
 
 
 def render(faction, guides_out, commit):

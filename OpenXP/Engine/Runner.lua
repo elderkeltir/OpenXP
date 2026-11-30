@@ -40,6 +40,7 @@ local function flightZone(name)
     end
     return false
 end
+Engine.FlightZone = flightZone
 
 -- Mark each "reach" checkpoint with how else it counts (Engine/Goals.lua):
 -- `entry` when it leads into another zone (the place before it is in a
@@ -55,6 +56,22 @@ end
 -- passed the Auberdine boat step at once (the step before it, the
 -- Astranaar flight master, is in Ashenvale).
 local function markEntries(steps)
+    -- a "reach" checkpoint right before a "fly to" (hints between) is the
+    -- way to that flight's master (Goals.lua: skipped when you can't take it)
+    for _, step in ipairs(steps) do
+        local last
+        for _, goal in ipairs(step.goals) do
+            local k = goal[1]
+            if k == "reach" then
+                last = goal
+            elseif k == "fly" then
+                if last then last.toFly = goal end
+                last = nil
+            elseif Goals.Blocks(k) then
+                last = nil
+            end
+        end
+    end
     -- every place the guide sends you, in order; `flew`: the map a flight
     -- between the place before it and this one lands on (false: not known)
     local spots = {}
