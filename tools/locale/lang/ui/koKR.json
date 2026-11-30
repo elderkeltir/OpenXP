@@ -534,5 +534,6 @@
  "you": "나",
  "zeppelin": "비행선",
  "|cFFF2C35CNo map spot for this one in the quest data: no arrow|r": "|cFFF2C35C퀘스트 데이터에 이 지도 위치가 없습니다: 화살표 없음|r",
- "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35C이 퀘스트에는 %d레벨이 필요합니다|r"
+ "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35C이 퀘스트에는 %d레벨이 필요합니다|r",
+ "You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive.": "아직 %s 비행 경로가 없습니다: 가지고 있는 가장 가까운 비행 경로인 %s(으)로 날아간 뒤 거기서 이동하세요(화살표가 안내합니다). 도착하면 얻으세요."
 }

@@ -534,5 +534,6 @@
  "you": "tú",
  "zeppelin": "zepelín",
  "|cFFF2C35CNo map spot for this one in the quest data: no arrow|r": "|cFFF2C35CNo hay punto en el mapa para esta en los datos de misiones: sin flecha|r",
- "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35CNecesitas el nivel %d para esta misión|r"
+ "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35CNecesitas el nivel %d para esta misión|r",
+ "You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive.": "Aún no tienes la ruta de vuelo de %s: vuela a %s, la más cercana que tienes, y sigue desde allí (la flecha te guía). Consíguela al llegar."
 }

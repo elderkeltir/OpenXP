@@ -534,5 +534,6 @@
  "you": "你",
  "zeppelin": "飛艇",
  "|cFFF2C35CNo map spot for this one in the quest data: no arrow|r": "|cFFF2C35C任務數據中沒有這個任務的地圖位置：沒有箭頭|r",
- "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35C你需要%d級才能接這個任務|r"
+ "|cFFF2C35CYou need level %d for this quest|r": "|cFFF2C35C你需要%d級才能接這個任務|r",
+ "You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive.": "你還沒有%s的飛行路線：先飛到你已有的最近一站%s，再從那裡過去（箭頭會指路），到達後再開啟。"
 }
