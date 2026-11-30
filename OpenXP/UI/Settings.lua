@@ -244,6 +244,8 @@ local PAGES = {
         sub = L("The arrow and the trips it plans"), build = function(p)
         Heading(p, L("Arrow"))
         Toggle(p, "arrowShown", L("Show the arrow"), L("Points at the step's next spot."))
+        Toggle(p, "arrowDocked", L("Arrow inside the guide card"),
+            L("Shows the arrow at the top of the guide card instead of on its own on screen. Off: drag it anywhere."))
         Dropdown(p, "arrowStyle", L("Arrow style"), L("The pointer's shape."), OXP.ArrowView.StyleChoices(), "chevron")
         Dropdown(p, "arrowColor", L("Arrow colour"), L("The skin's colour, white, or red when far turning green as you get close."),
             { { "skin", L("Skin colour") }, { "distance", L("By distance") }, { "white", L("White") } }, "skin")

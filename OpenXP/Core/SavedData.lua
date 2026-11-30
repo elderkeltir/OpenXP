@@ -27,6 +27,7 @@ local ACCOUNT_DEFAULTS = {
         lockFrames = false,
         -- arrow
         arrowShown = true,
+        arrowDocked = false,       -- Settings > Arrow: the arrow in the guide card instead of on its own
         arrowScale = 1,
         arrowText = 12,
         arrowStyle = "chevron",    -- Nav/ArrowView.lua STYLES

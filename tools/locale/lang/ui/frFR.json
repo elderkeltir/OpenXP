@@ -534,5 +534,8 @@
  "Step 4 / 82": "Étape 4 / 82",
  "Step numbers": "Numéros d'étape",
  "Step numbers on nameplates": "Numéros d'étape sur les barres de nom",
- "Bronze (FlareUI)": "Bronze (FlareUI)"
+ "Bronze (FlareUI)": "Bronze (FlareUI)",
+ "Arrow inside the guide card": "Flèche dans la carte du guide",
+ "Shows the arrow at the top of the guide card instead of on its own on screen. Off: drag it anywhere.": "Affiche la flèche en haut de la carte du guide au lieu de seule à l'écran. Désactivé : déplacez-la où vous voulez.",
+ "Settings > Arrow and travel puts it back on its own on screen. /oxp arrow hides or shows it.": "Paramètres > Flèche et voyage la remet seule à l'écran. /oxp arrow l'affiche ou la masque."
 }
