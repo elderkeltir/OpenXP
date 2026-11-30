@@ -535,5 +535,8 @@
  "Step numbers": "Numéros d'étape",
  "Step numbers on nameplates": "Numéros d'étape sur les barres de nom",
  "Bronze (FlareUI)": "Bronze (FlareUI)",
- "You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive.": "Vous n'avez pas encore la route aérienne de %s : volez jusqu'à %s, la plus proche que vous avez, et continuez de là (la flèche montre le chemin). Prenez-la en arrivant."
+ "You don't have the %s flight path yet: fly to %s, the nearest one you have, and go on from there (the arrow points the way). Get it when you arrive.": "Vous n'avez pas encore la route aérienne de %s : volez jusqu'à %s, la plus proche que vous avez, et continuez de là (la flèche montre le chemin). Prenez-la en arrivant.",
+ "Arrow inside the guide card": "Flèche dans la carte du guide",
+ "Shows the arrow at the top of the guide card instead of on its own on screen. Off: drag it anywhere.": "Affiche la flèche en haut de la carte du guide au lieu de seule à l'écran. Désactivé : déplacez-la où vous voulez.",
+ "Settings > Arrow and travel puts it back on its own on screen. /oxp arrow hides or shows it.": "Paramètres > Flèche et voyage la remet seule à l'écran. /oxp arrow l'affiche ou la masque."
 }

@@ -1,5 +1,10 @@
 -- The arrow: where to point, how far, and whether you're there. How it
 -- looks (styles, ring, text) is Nav/ArrowView.lua's job.
+--
+-- It is drawn in one of two places: on its own on screen (the default, you
+-- drag it where you like), or docked at the top of the guide card
+-- (Settings > Arrow > "Arrow inside the guide card", setting arrowDocked;
+-- the card makes the row and hands it over with Arrow.AttachDock).
 local ADDON, OXP = ...
 
 local Arrow = {}
@@ -36,7 +41,7 @@ f:SetScript("OnDragStop", function(self)
     local point, _, rel, x, y = self:GetPoint()
     OXP.settings.arrowPos = { point, rel, x, y }
 end)
-f:SetScript("OnEnter", function(self)
+local function ShowTip(self, hint)
     local t = OXP.Target.Current()
     if not t then return end
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
@@ -44,10 +49,41 @@ f:SetScript("OnEnter", function(self)
     if t.real and t.real ~= t and t.real.title then
         GameTooltip:AddLine(L("On the way to: ") .. t.real.title, 0.8, 0.8, 0.8, true)
     end
-    GameTooltip:AddLine(L("Drag to move. /oxp arrow hides or shows it."), 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(hint, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
-end)
+end
+f:SetScript("OnEnter", function(self) ShowTip(self, L("Drag to move. /oxp arrow hides or shows it.")) end)
 f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+-- The docked arrow (in the guide card): its view, made once the card hands
+-- over its row (UI/Card.lua).
+local dockView
+
+--- The card gives the arrow a frame to draw on (`dial`, placed by the card)
+--- and the right edge its text may run to.
+function Arrow.AttachDock(dial, right)
+    dockView = OXP.ArrowView.New(dial, { inline = true, right = right })
+    Arrow.dockView = dockView
+    dial:EnableMouse(true)
+    dial:SetScript("OnEnter", function(self)
+        ShowTip(self, L("Settings > Arrow and travel puts it back on its own on screen. /oxp arrow hides or shows it."))
+    end)
+    dial:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    dockView:Set(nil)
+end
+
+--- True when the arrow lives in the guide card (it's switched on there and
+--- the card can hold it).
+function Arrow.Docked()
+    local s = OXP.settings
+    return dockView ~= nil and s ~= nil and s.arrowDocked == true
+end
+
+--- The docked arrow's row should be on the card: docked, switched on, and
+--- with somewhere to point.
+function Arrow.DockShown()
+    return Arrow.Docked() and Arrow.shown == true and not Arrow.dockEmpty
+end
 
 --- Angle (radians, like GetPlayerFacing) and yards from the player to t.
 function Arrow.Vector(t)
@@ -73,10 +109,20 @@ local function Turn(want, dt)
     return shownAngle
 end
 
+-- docked: the card makes room for the arrow's row only while there's
+-- somewhere to point, so it's told when that changes
+local function SetDockEmpty(empty)
+    if Arrow.dockEmpty == empty then return end
+    Arrow.dockEmpty = empty
+    if OXP.Card and OXP.Card.Refresh and OXP.Card.enabled then OXP.Card.Refresh(true) end
+end
+
 local function Draw(dt)
+    local active = Arrow.Docked() and dockView or view
     local t = OXP.Target.Update()
     if not t then
-        view:Set(nil)
+        active:Set(nil)
+        if active == dockView then SetDockEmpty(true) end
         shownAngle, wasHere, lastReal = nil, false, nil
         return
     end
@@ -110,13 +156,19 @@ local function Draw(dt)
         -- another continent and no plan to get there
         state = { mode = "lost", distance = "...", label = label }
     end
-    view:Set(state)
+    active:Set(state)
+    if active == dockView then SetDockEmpty(false) end
     Arrow.lastDistance, Arrow.lastHere = realDist or dist, here or t.inside or false
     Arrow.lastState = state
 end
 Arrow.Draw = OXP.Perf.Wrap("arrow", Draw)
 
-f:SetScript("OnUpdate", function(_, dt)
+-- the redraw tick runs on its own frame, so it keeps going while the arrow
+-- is docked and its floating frame is hidden
+local ticker = CreateFrame("Frame")
+Arrow.ticker = ticker
+ticker:Hide()
+ticker:SetScript("OnUpdate", function(_, dt)
     elapsed = elapsed + dt
     if elapsed < TICK then return end
     local spent = elapsed
@@ -136,12 +188,23 @@ function Arrow.Refresh()
     local s = OXP.settings
     -- hiding the guide card (minimap button, /oxp card) hides the arrow too
     local show = (s.arrowShown and s.cardShown ~= false and OXP.Engine.GetGuide() ~= nil) or OXP.PathHints.go ~= nil
-    if show then
-        f:Show()
-        Arrow.Draw()
-    else
-        f:Hide()
+    local docked = Arrow.Docked()
+    local was = Arrow.shown
+    Arrow.shown = show and true or false
+    -- switching between docked and floating: the one left behind goes blank
+    if docked ~= Arrow.wasDocked then
+        Arrow.wasDocked = docked
+        if docked then view:Set(nil) elseif dockView then dockView:Set(nil) end
+        Arrow.dockEmpty = nil
     end
+    f:SetShown(show and not docked)
+    ticker:SetShown(show)
+    if show then
+        Arrow.Draw()
+    elseif docked then
+        dockView:Set(nil)
+    end
+    if docked and was ~= Arrow.shown and OXP.Card and OXP.Card.enabled then OXP.Card.Refresh(true) end
 end
 
 function Arrow.Toggle()

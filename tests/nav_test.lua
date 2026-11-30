@@ -250,6 +250,64 @@ do
 end
 
 ------------------------------------------------------------------------
+print("-- the arrow docked in the guide card")
+do
+    local game, OXP = newGame({ level = 22, map = 1453, x = 20, y = 50 })
+    local g = addGuide(OXP, {
+        { { "goto", zone = "Stormwind City", x = 30, y = 50 }, { "text", text = "Talk to Bob" }, { "accept", quest = 500 } },
+        { { "text", text = "Read the sign" } },
+    })
+    OXP.Engine.Load(g.key)
+    local card = OXP.Card
+    OXP.Arrow.Refresh()
+    OXP.Arrow.Draw(0.05)
+    card.Refresh(true)
+    t.ok(OXP.Arrow.frame:IsShown(), "floating by default")
+    t.ok(not card.dock:IsShown(), "no row in the card by default")
+    local viewH = card.viewHeight
+
+    OXP.settings.arrowDocked = true
+    OXP.Send("SETTINGS_CHANGED")
+    OXP.Arrow.Refresh()
+    OXP.Arrow.Draw(0.05)
+    card.Refresh(true)
+    t.ok(not OXP.Arrow.frame:IsShown(), "docked: the floating arrow is hidden")
+    t.ok(OXP.Arrow.ticker:IsShown(), "docked: the arrow still updates")
+    t.ok(card.dock:IsShown(), "docked: the row is in the card")
+    local f = OXP.Arrow.dockView.frame
+    t.ok(f.pointer.shown, "docked: the pointer is drawn")
+    t.eq(f.dist.text, "100 yd", "docked: the distance beside it")
+    t.eq(f.label.text, "Talk to Bob", "docked: the step text beside it")
+    t.ok(card.viewHeight < viewH, "the steps give the row its room: " .. tostring(card.viewHeight) .. " < " .. tostring(viewH))
+    t.eq(OXP.Arrow.view.frame.alpha, 0, "the floating view is blank")
+
+    -- a step with nowhere to point: no row
+    OXP.Card.GoNext()
+    OXP.Arrow.Draw(0.05)
+    card.Refresh(true)
+    t.ok(not card.dock:IsShown(), "nowhere to point: the row goes")
+    t.eq(card.viewHeight, viewH, "and the steps get the room back")
+
+    -- the card collapsed or hidden takes the arrow with it
+    OXP.Card.GoBack()
+    OXP.Arrow.Draw(0.05)
+    OXP.settings.cardCollapsed = true
+    card.Refresh(true)
+    t.ok(not card.dock:IsShown(), "collapsed card: no row")
+    OXP.settings.cardCollapsed = false
+
+    -- back to floating
+    OXP.settings.arrowDocked = false
+    OXP.Arrow.Refresh()
+    card.Refresh(true)
+    t.ok(OXP.Arrow.frame:IsShown(), "undocked: floating again")
+    t.ok(not card.dock:IsShown(), "undocked: the row goes")
+    t.eq(f.alpha, 0, "undocked: the docked view is blank")
+    t.eq(#game.errors, 0, "no Lua errors: " .. table.concat(game.errors, " | "))
+    t.ok(not card.lastError, "no card errors: " .. tostring(card.lastError))
+end
+
+------------------------------------------------------------------------
 print("-- the arrow: target, distance, arrival, pins, route lines")
 do
     local game, OXP = newGame({ level = 22, map = 1453, x = 20, y = 50 })

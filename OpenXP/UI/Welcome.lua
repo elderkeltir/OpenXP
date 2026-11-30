@@ -20,6 +20,7 @@ Welcome.CHANGELOG = {
             "Korean and Chinese need those game clients' fonts, so they can only be picked there. Hungarian and Italian have no game client: NPC and quest names stay as your client shows them.",
             "Most guide sentences and the menus were translated by machine and checked for names and numbers. Spot something wrong? Report it with /oxp feedback and we'll fix it.",
             "New Bronze skin, the FlareUI look (thanks to micfre and Malkkav): amber and bronze colours with a framed border. Pick it in Settings > Guide card > Skin. Two condensed fonts came with it, Barlow Condensed and Roboto Condensed (Settings > Guide card > Font).",
+            "Arrow inside the guide card: Settings > Arrow and travel can put the arrow in the card instead of on its own on screen.",
             "Flight paths now count on every game language: on a Russian (or any non-English) client, flight paths you learn are recognised again.",
             "A \"Fly to\" step for a flight path you don't have no longer sends you to the flight master: the arrow points where you're going, and the card names the nearest flight path you do have (Southshore for Aerie Peak).",
             "Map and minimap pins for about 330 NPCs near zone borders are in the right zone again (Gwennyth Bly'Leggonde in Auberdine was shown in Felwood, the Darkshire NPCs in Deadwind Pass).",

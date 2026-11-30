@@ -248,6 +248,47 @@ progress:SetHeight(2)
 progress:SetWidth(1)
 Style.Fill(progress, C.blue, 1)
 
+-- The arrow, docked (Settings > Arrow > "Arrow inside the guide card"): a
+-- row under the header, the dial on the same left edge as the step's badge
+-- and the distance and step text beside it. Nav/Arrow.lua draws in it; the
+-- row is only there while the arrow has somewhere to point.
+local dock = CreateFrame("Frame", nil, f)
+Card.dock = dock
+dock:SetPoint("TOPLEFT", progressBg, "BOTTOMLEFT", 0, 0)
+dock:SetPoint("TOPRIGHT", progressBg, "BOTTOMRIGHT", 0, 0)
+dock:SetHeight(48)
+dock.line = dock:CreateTexture(nil, "ARTWORK")
+dock.line:SetPoint("BOTTOMLEFT", PAD, 0)
+dock.line:SetPoint("BOTTOMRIGHT", -PAD, 0)
+dock.line:SetHeight(1)
+dock.line:SetColorTexture(1, 1, 1, 0.08)
+dock.dial = CreateFrame("Button", nil, dock)
+dock.dial:SetSize(40, 40)
+dock.right = CreateFrame("Frame", nil, dock)
+dock.right:SetPoint("TOPRIGHT", dock, "TOPRIGHT", -PAD, 0)
+dock.right:SetPoint("BOTTOMRIGHT", dock, "BOTTOMRIGHT", -PAD, 0)
+dock.right:SetWidth(1)
+dock:Hide()
+OXP.Arrow.AttachDock(dock.dial, dock.right)
+
+--- Lays out the docked arrow's row; returns its height (0: not shown).
+function Card.LayoutDock()
+    if not (OXP.Arrow.DockShown and OXP.Arrow.DockShown()) then
+        dock:Hide()
+        return 0
+    end
+    local v = OXP.Arrow.dockView
+    v:Restyle()
+    local size = v.size or 40
+    -- the ring (76/80 of the frame) lines up with the badge's left edge
+    dock.dial:ClearAllPoints()
+    dock.dial:SetPoint("LEFT", dock, "LEFT", PAD - size * 0.025 - 1, 0)
+    local h = math.ceil(math.max(size, v.textHeight or 0) + 10)
+    dock:SetHeight(h)
+    dock:Show()
+    return h
+end
+
 ---------------------------------------------------------------------------
 -- What a step says
 ---------------------------------------------------------------------------
@@ -1269,6 +1310,7 @@ function Card.Signature()
         Card.sizing and 1 or 0, Engine.IsHeld() and 1 or 0,
         Card.here and Card.here.pos or 0, Card.expanded and 1 or 0,
         s.skin or "", s.cardOpacity or 1,
+        OXP.Arrow.DockShown and OXP.Arrow.DockShown() and 1 or 0,
     }
     local travel = OXP.Travel.Lines()
     parts[#parts + 1] = travel and table.concat(travel, "|") or ""
@@ -1486,7 +1528,7 @@ function Card.Refresh(force)
     if not ok then shown, detourStep, detourIndex, lastPos = {}, nil, nil, current end
 
     if collapsed then
-        header:Hide(); progressBg:Hide(); progress:Hide(); view:Hide(); bar:Hide(); more:Hide()
+        header:Hide(); progressBg:Hide(); progress:Hide(); view:Hide(); bar:Hide(); more:Hide(); dock:Hide()
         mini:Show()
         if guide then
             mini.empty = false
@@ -1517,6 +1559,15 @@ function Card.Refresh(force)
     Try(LayoutBar, detourStep, current)
     Try(LayoutHeader, guide, current, total, detourStep, detourIndex)
 
+    -- the docked arrow's row sits between the header and the steps
+    local okDock, dockH = Try(Card.LayoutDock)
+    dockH = okDock and dockH or 0
+    if not okDock then dock:Hide() end
+    view:ClearAllPoints()
+    local over = dockH > 0 and dock or progressBg
+    view:SetPoint("TOPLEFT", over, "BOTTOMLEFT", 0, 0)
+    view:SetPoint("TOPRIGHT", over, "BOTTOMRIGHT", 0, 0)
+
     content:SetWidth(Width() - 2)
     Card.PlaceBody()
     local y = LayoutBlocks(shown)
@@ -1526,7 +1577,7 @@ function Card.Refresh(force)
 
     -- all the room between the header and the buttons is the step's (the
     -- step list shows the other steps)
-    local room = (Card.sizing and (f:GetHeight() or Height()) or Height()) - (1 + (header:GetHeight() or HEADER_H) + 2) - BAR_H
+    local room = (Card.sizing and (f:GetHeight() or Height()) or Height()) - (1 + (header:GetHeight() or HEADER_H) + 2) - dockH - BAR_H
     local viewH = math.max(1, room)
     Card.overflow = contentH > viewH + 0.5
     -- cut off (or "More" open): the steps give up a row for the button
@@ -1775,6 +1826,8 @@ function Card.ApplySkin()
     bar.bg:SetColorTexture(1, 1, 1, bare and 0 or (skin.header > 0 and 0.04 or 0) * o)
     bar.line:SetColorTexture(1, 1, 1, line)
     for _, b in pairs(blocks) do b.sep:SetColorTexture(1, 1, 1, line) end
+    dock.line:SetColorTexture(1, 1, 1, line)
+    if OXP.Arrow.dockView then OXP.Arrow.dockView.key = nil end -- the disc takes the new skin
     xp.bg:SetColorTexture(1, 1, 1, bare and 0.10 or 0.06)
     Style.Fill(xp.rested, C.blue, 0.35)
     Card.lineAlpha = line

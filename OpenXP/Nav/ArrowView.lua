@@ -11,6 +11,10 @@
 -- Settings (Settings > Arrow): arrowStyle, arrowShowRing, arrowShowDistance,
 -- arrowShowLabel, arrowColor ("skin", "distance", "white"), arrowScale,
 -- arrowAlpha, arrowText (text size). Colours follow the card's skin.
+--
+-- View.New(f, { inline = true, right = frame }) draws the arrow docked in
+-- the guide card (Settings > Arrow > "Arrow inside the guide card"): a
+-- smaller dial with the distance and step text beside it, up to `right`.
 local ADDON, OXP = ...
 
 local View = {}
@@ -54,9 +58,13 @@ local function DistanceColour(yards)
     return { r, math.max(0.2, g), 0.35 }
 end
 
---- A new arrow view drawn on `f` (a frame you own and place).
-function View.New(f)
-    local v = { frame = f }
+-- the docked dial's size: 40 px at Arrow size 100%, 30 to 60 px
+local INLINE_DIAL = 40
+
+--- A new arrow view drawn on `f` (a frame you own and place); `opts.inline`
+--- lays it out for the guide card (see the top of this file).
+function View.New(f, opts)
+    local v = { frame = f, inline = opts and opts.inline or false, right = opts and opts.right }
     f.disc = f:CreateTexture(nil, "BACKGROUND")
     f.disc:SetTexture(TEX .. "dialdisc")
     f.disc:SetPoint("CENTER")
@@ -105,6 +113,10 @@ end
 function View:Restyle()
     local f, s = self.frame, S()
     local scale, text = s.arrowScale or 1, s.arrowText or 12
+    if self.inline then
+        scale = math.max(30, math.min(60, INLINE_DIAL * scale)) / 80
+        text = math.min(text, 16) -- one row of the card, not a poster
+    end
     local style = View.STYLES[s.arrowStyle] or View.STYLES.chevron
     local Fonts = OXP.Fonts
     local font = Fonts and Fonts.Path() or "Fonts\\FRIZQT__.TTF"
@@ -112,7 +124,7 @@ function View:Restyle()
     local skin = OXP.Style and OXP.Style.skinKey or ""
     local key = table.concat({ scale, text, font, flags, tostring(s.arrowStyle), tostring(s.arrowShowRing),
         tostring(s.arrowShowDistance), tostring(s.arrowShowLabel), tostring(s.arrowColor), skin,
-        tostring(s.arrowAlpha) }, ":")
+        tostring(s.arrowAlpha), tostring(self.inline) }, ":")
     if self.key == key then return end
     self.key, self.style = key, style
     local dial = 76 * scale
@@ -138,13 +150,34 @@ function View:Restyle()
         if fs.SetShadowOffset then fs:SetShadowColor(0, 0, 0, 1) fs:SetShadowOffset(1, -1) end
     end
     f.dist:ClearAllPoints()
-    f.dist:SetPoint("TOP", f, "BOTTOM", 0, ring and -2 or 6)
     f.label:ClearAllPoints()
-    if On(s.arrowShowDistance) then
-        f.label:SetPoint("TOP", f.dist, "BOTTOM", 0, -3)
+    if self.inline then
+        -- beside the dial, the distance over the step text, both on one
+        -- line each and cut with "..." at the card's edge
+        local dist, label = On(s.arrowShowDistance), On(s.arrowShowLabel)
+        local gap = 10 * scale / 0.5
+        if dist and label then
+            f.dist:SetPoint("BOTTOMLEFT", f, "RIGHT", gap, 1)
+            f.label:SetPoint("TOPLEFT", f, "RIGHT", gap, -2)
+        else
+            f.dist:SetPoint("LEFT", f, "RIGHT", gap, 0)
+            f.label:SetPoint("LEFT", f, "RIGHT", gap, 0)
+        end
+        for _, fs in ipairs({ f.dist, f.label }) do
+            if self.right then fs:SetPoint("RIGHT", self.right, "RIGHT", 0, 0) end
+            fs:SetJustifyH("LEFT")
+            fs:SetWordWrap(false)
+        end
+        self.textHeight = (dist and (text + 5) * 1.2 or 0) + (label and text * 1.2 or 0) + (dist and label and 3 or 0)
     else
-        f.label:SetPoint("TOP", f, "BOTTOM", 0, ring and -2 or 6)
+        f.dist:SetPoint("TOP", f, "BOTTOM", 0, ring and -2 or 6)
+        if On(s.arrowShowDistance) then
+            f.label:SetPoint("TOP", f.dist, "BOTTOM", 0, -3)
+        else
+            f.label:SetPoint("TOP", f, "BOTTOM", 0, ring and -2 or 6)
+        end
     end
+    self.size = 80 * scale
     local bg = OXP.Style and OXP.Style.C and OXP.Style.C.bgSolid or { 0.06, 0.07, 0.08 }
     f.disc:SetVertexColor(bg[1], bg[2], bg[3], 0.78)
     self.last = nil -- paint the state again in the new look
@@ -167,7 +200,8 @@ function View:Set(state)
         self.mode = mode
         return
     end
-    f:SetAlpha(s.arrowAlpha or 1)
+    -- docked, the card's own background says how see-through it is
+    f:SetAlpha(self.inline and 1 or (s.arrowAlpha or 1))
     local accent = Accent()
     if s.arrowColor == "white" then accent = { 0.96, 0.97, 0.98 }
     elseif s.arrowColor == "distance" then accent = DistanceColour(state.yards) end
