@@ -19,6 +19,7 @@ Welcome.CHANGELOG = {
             "Guide steps, menus, settings and messages are translated, and quest, NPC, item and place names are the game's own, so the target button and macros find the right NPC on every client.",
             "Korean and Chinese need those game clients' fonts, so they can only be picked there. Hungarian and Italian have no game client: NPC and quest names stay as your client shows them.",
             "Most guide sentences and the menus were translated by machine and checked for names and numbers. Spot something wrong? Report it with /oxp feedback and we'll fix it.",
+            "New Bronze skin, the FlareUI look (thanks to micfre and Malkkav): amber and bronze colours with a framed border. Pick it in Settings > Guide card > Skin. Two condensed fonts came with it, Barlow Condensed and Roboto Condensed (Settings > Guide card > Font).",
         },
     },
     {

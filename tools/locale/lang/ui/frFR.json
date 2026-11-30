@@ -533,5 +533,6 @@
  "Step %d, %s (%s). Needs first: %s": "Étape %d, %s (%s). Demande d'abord : %s",
  "Step 4 / 82": "Étape 4 / 82",
  "Step numbers": "Numéros d'étape",
- "Step numbers on nameplates": "Numéros d'étape sur les barres de nom"
+ "Step numbers on nameplates": "Numéros d'étape sur les barres de nom",
+ "Bronze (FlareUI)": "Bronze (FlareUI)"
 }
