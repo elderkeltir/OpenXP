@@ -269,6 +269,10 @@ local function entriesOf(OXP, step)
                 out[#out + 1] = cur
                 if g[1] == "reach" then cur.owned[1] = g end
             end
+        elseif g[1] == "fly" and g.wx then
+            -- a flight has its own waypoint where it lands (Nav/Target.lua):
+            -- the way to its flight master is skipped when you can't take it
+            cur = nil
         elseif cur and OXP.Goals.Blocks(g[1]) then
             cur.owned[#cur.owned + 1] = g
         end
@@ -294,7 +298,8 @@ local function look(OXP, step, pos, entries, j, after, who, what)
     if not real or real.step ~= step or real.pos ~= pos then return end -- an "as you go" step or a turn-in nearby
     audit.looks = audit.looks + 1
     local from = after and j + 1 or j
-    local okay = false
+    -- where a flight you can't take lands: ahead of you by definition
+    local okay = real.goal ~= nil and real.goal[1] == "fly"
     for k, e in ipairs(entries) do
         if e.spot.wx == real.wx and e.spot.wy == real.wy and e.spot.instance == real.instance then
             if k >= from or ownedTodo(OXP, e, step) then okay = true break end
