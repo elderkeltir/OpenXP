@@ -233,6 +233,49 @@ local function HearthReady()
     return not start or start == 0 or (duration or 0) <= 1.5
 end
 
+-- A mage's teleports (GitHub #181): Teleport: <city> takes a Rune of
+-- Teleportation to the city's mage quarter, like a Hearthstone that's always
+-- ready. Landing spots are the spells' target positions on the city maps.
+local RUNE_OF_TELEPORTATION = 17031
+local TELEPORTS = {
+    { spell = 3561, map = 1453, x = 49.1, y = 87.0, name = "Stormwind", faction = "Alliance", cities = { "Stormwind", "Stormwind City" } },
+    { spell = 3562, map = 1455, x = 25.5, y = 8.4, name = "Ironforge", faction = "Alliance", cities = { "Ironforge" } },
+    { spell = 3565, map = 1457, x = 40.1, y = 81.8, name = "Darnassus", faction = "Alliance", cities = { "Darnassus" } },
+    { spell = 3567, map = 1454, x = 38.6, y = 86.0, name = "Orgrimmar", faction = "Horde", cities = { "Orgrimmar" } },
+    { spell = 3563, map = 1458, x = 84.6, y = 16.3, name = "Undercity", faction = "Horde", cities = { "Undercity" } },
+    { spell = 3566, map = 1456, x = 22.3, y = 16.5, name = "Thunder Bluff", faction = "Horde", cities = { "Thunder Bluff" } },
+}
+Travel.TELEPORTS = TELEPORTS
+
+local function KnowsSpell(id)
+    return (IsSpellKnown and IsSpellKnown(id)) or (IsPlayerSpell and IsPlayerSpell(id)) or false
+end
+
+--- The teleports this character can cast now (known, with a rune in the bags).
+local function TeleportsReady()
+    if OXP.Player.class ~= "MAGE" then return {} end
+    local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+    if not count or count(RUNE_OF_TELEPORTATION) == 0 then return {} end
+    local out = {}
+    for _, t in ipairs(TELEPORTS) do
+        if KnowsSpell(t.spell) then out[#out + 1] = t end
+    end
+    return out
+end
+Travel.TeleportsReady = TeleportsReady
+
+--- Can this character teleport to the town a Hearthstone step names
+--- ("Stormwind City")? Then setting the Hearthstone there isn't needed.
+function Travel.TeleportsTo(town)
+    if not town or OXP.Player.class ~= "MAGE" then return false end
+    for _, t in ipairs(TELEPORTS) do
+        for _, c in ipairs(t.cities) do
+            if c == town and KnowsSpell(t.spell) then return true end
+        end
+    end
+    return false
+end
+
 ------------------------------------------------------------------------
 -- The cheapest way (Dijkstra over ~150 nodes)
 ------------------------------------------------------------------------
@@ -244,6 +287,15 @@ local function Search(from, to)
     for _, n in ipairs(nodes) do all[#all + 1] = n end
     local hearth = HearthReady() and HearthNode() or nil
     if hearth then all[#all + 1] = hearth end
+    local ports = {}
+    for _, t in ipairs(TeleportsReady()) do
+        local wx, wy, inst = Places.ToWorld(t.map, t.x, t.y)
+        if wx then
+            local n = { wx = wx, wy = wy, inst = inst, zones = { [t.map] = true }, name = t.name, kind = "teleport", spell = t.spell }
+            ports[#ports + 1] = n
+            all[#all + 1] = n
+        end
+    end
 
     local best, prev, how, done = { [from] = 0 }, {}, {}, {}
     while true do
@@ -261,7 +313,7 @@ local function Search(from, to)
             end
         end
         for _, n in ipairs(all) do
-            if n ~= cur and n ~= hearth then
+            if n ~= cur and n ~= hearth and n.kind ~= "teleport" then
                 local d = Dist(cur, n)
                 if d then
                     if ShareZone(cur, n) then
@@ -294,6 +346,9 @@ local function Search(from, to)
             end
         end
         if hearth and cur == from then relax(hearth, HEARTH_SECS, { kind = "hearth" }) end
+        if cur == from then
+            for _, n in ipairs(ports) do relax(n, HEARTH_SECS, { kind = "teleport" }) end
+        end
     end
     if not best[to] then return nil end
     local path = {}
@@ -354,6 +409,13 @@ local function Legs(path, target)
             out[#out + 1] = leg
         elseif leg.kind == "hearth" then
             leg.text = fmt(L("Use your Hearthstone (to %s)"), n.name or "?")
+            out[#out + 1] = leg
+        elseif leg.kind == "teleport" then
+            -- the spell's name as the game shows it ("Teleport: Stormwind"),
+            -- so every language reads right
+            local spell = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(n.spell))
+                or (GetSpellInfo and GetSpellInfo(n.spell)) or ("Teleport: " .. (n.name or "?"))
+            leg.text = fmt(L("Use %s"), spell)
             out[#out + 1] = leg
         elseif leg.kind == "tram" then
             leg.text = fmt(L("Take the Deeprun Tram to %s"), n.name or "?")

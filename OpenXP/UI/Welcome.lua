@@ -12,6 +12,13 @@ local BLUE = "|cFF5AB8FF"
 -- Newest first.
 Welcome.CHANGELOG = {
     {
+        version = "2.0.11", date = "2026-12",
+        changes = {
+            "Mages: your teleports are part of the travel plan. With a Rune of Teleportation, the arrow and card say \"Use Teleport: Stormwind\" when that's the quickest way, and a step to set your Hearthstone in a city you can teleport to is skipped.",
+            "Dungeon guides: quests your race can't get are left out (Compendium of the Fallen for Undead), and a quest whose earlier part you haven't done waits until you have (Test of Lore, The Last Element).",
+        },
+    },
+    {
         version = "2.0.10", date = "2026-11",
         changes = {
             "Languages are back: German, French, Spanish (Spain and Latin America), Portuguese (Brazil), Russian, Korean, Chinese (Simplified and Traditional), Italian and Hungarian. OpenXP follows your game's language; Settings > Guide card > Language picks another one (it changes after a reload).",

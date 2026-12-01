@@ -82,6 +82,12 @@ Goals.Define("accept", {
     fields = { "quest" },
     state = function(g)
         if haveQuest(g.quest) then return "done" end
+        -- a dungeon guide's pickup whose earlier part you haven't done (our
+        -- data's chain: Test of Lore part 5 needs part 4) isn't offered yet
+        if g.afterChain then
+            local DB = OXP.QuestDB
+            if DB and DB.Blocked and DB.Blocked(g.quest) then return "skip" end
+        end
         return outOfReach(g.quest) and "skip" or "todo"
     end,
 })
@@ -143,7 +149,12 @@ end
 Goals.Define("home", {
     fields = {},
     state = function(g, marks)
-        return done(marks[g] or World.IsHearthAt(Goals.HearthTarget(g)))
+        local town = Goals.HearthTarget(g)
+        if marks[g] or World.IsHearthAt(town) then return "done" end
+        -- a mage who can teleport to this city doesn't need the Hearthstone
+        -- there (GitHub #181)
+        if OXP.Travel and OXP.Travel.TeleportsTo and OXP.Travel.TeleportsTo(town) then return "skip" end
+        return "todo"
     end,
 })
 

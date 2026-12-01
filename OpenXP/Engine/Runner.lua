@@ -137,6 +137,9 @@ end
 -- In another race's starting zone (GitHub #106) the quests only that race
 -- gets (Human's A Threat Within) are left out of its steps.
 local RACE_QUEST_GOALS = { accept = true, turnin = true, complete = true, finish = true }
+-- The dungeon guides list every quest for the dungeon, so the ones your race
+-- or class can't get are left out there too (GitHub #180: Compendium of the
+-- Fallen isn't offered to Undead).
 local function notForYou(goal, other)
     if not (other and goal.quest and RACE_QUEST_GOALS[goal[1]]) then return false end
     local DB = OXP.QuestDB
@@ -146,11 +149,19 @@ end
 local function buildSteps(guide)
     local steps = {}
     local other = Registry.OtherStart and Registry.OtherStart(guide)
+    local dungeon = guide.group == "OpenXP Dungeons"
+    other = other or dungeon
     for index, data in ipairs(guide.steps) do
         if Filters.Matches(data.only) then
             local goals = {}
             for _, goal in ipairs(data) do
-                if Filters.Matches(goal.only) and not notForYou(goal, other) then goals[#goals + 1] = goal end
+                if Filters.Matches(goal.only) and not notForYou(goal, other) then
+                    -- a dungeon guide picks up quests whose earlier parts it
+                    -- doesn't send you to: only once you've done those
+                    -- (GitHub #179 #177)
+                    if dungeon and goal[1] == "accept" then goal.afterChain = true end
+                    goals[#goals + 1] = goal
+                end
             end
             steps[#steps + 1] = {
                 index = index,                 -- position in the guide data
