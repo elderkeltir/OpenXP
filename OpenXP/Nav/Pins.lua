@@ -641,7 +641,12 @@ local function AddSteps()
     local nextDone = false
     for i, e in ipairs(Pins.Steps()) do
         local pos, step = e[1], e[2]
-        local spot = OXP.Areas.StepSpot(step)
+        -- where the step's next open goal is, like the route line
+        -- (MapDraw StepStop): not its first spot, whose goals may be done
+        -- already (Theramore's Black Shield hand-ins showed at Fiora's inn,
+        -- GitHub #182)
+        local w = OXP.Target and OXP.Target.StepWaypoint and OXP.Target.StepWaypoint(step, false)
+        local spot = w and w.spot or OXP.Areas.StepSpot(step)
         local now = i == 1 or pos == current or active[pos] == true
         if spot and (now or (wantNext and not nextDone)) then
             if not now then nextDone = true end

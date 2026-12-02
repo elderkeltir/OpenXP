@@ -12,6 +12,14 @@ local BLUE = "|cFF5AB8FF"
 -- Newest first.
 Welcome.CHANGELOG = {
     {
+        version = "2.0.12", date = "2026-12",
+        changes = {
+            "Map marker: a step with several stops (Theramore's hand-ins) now marks the stop you're on next, not its first one. The Black Shield hand-ins no longer show at the inn.",
+            "Alliance 32-33: the James Hyal quest steps say who to talk to (Vincent Hyal in Menethil, Connor Rivers in Stormwind), since the quest is named after a person.",
+            "Horde 14-21 Barrens: the Raptor Horns on the way to Echeyakee are picked up as you go instead of a stop you have to finish. Any you still need come from the Raptor Grounds later.",
+        },
+    },
+    {
         version = "2.0.11", date = "2026-12",
         changes = {
             "Mages: your teleports are part of the travel plan. With a Rune of Teleportation, the arrow and card say \"Use Teleport: Stormwind\" when that's the quickest way, and a step to set your Hearthstone in a city you can teleport to is skipped.",
