@@ -38,7 +38,9 @@ local function StepTitle(step)
     for _, g in ipairs(step.goals) do
         if g[1] == "complete" and g.quest and g.obj then
             objectives = objectives + 1
-            if not left and OXP.Goals.State(g, step.marks) == "todo" then left = g end
+            -- only an objective of a quest you have: before you pick it up,
+            -- the step's own title (GitHub #189)
+            if not left and OXP.Goals.State(g, step.marks) == "todo" and OXP.Quests.IsOnQuest(g.quest) then left = g end
         end
     end
     if left and objectives > 1 then

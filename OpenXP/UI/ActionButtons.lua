@@ -236,6 +236,11 @@ local function Row(i)
     local name = i == 1 and "OpenXPTargetButton" or ("OpenXPTargetRow" .. i)
     local b = CreateFrame("Button", name, box, "SecureActionButtonTemplate")
     b:RegisterForClicks("AnyUp", "AnyDown")
+    -- dragging a row moves the whole list, like its title (GitHub #192:
+    -- only the thin title strip moved it)
+    b:RegisterForDrag("LeftButton")
+    b:SetScript("OnDragStart", function() local f = box:GetScript("OnDragStart") if f then f(box) end end)
+    b:SetScript("OnDragStop", function() local f = box:GetScript("OnDragStop") if f then f(box) end end)
     b:SetHeight(ROW_H)
     b:SetPoint("TOPLEFT", box, "TOPLEFT", 1, -18 - (i - 1) * ROW_H)
     b:SetPoint("TOPRIGHT", box, "TOPRIGHT", -1, -18 - (i - 1) * ROW_H)
@@ -762,6 +767,22 @@ end
 
 local placePending = false
 
+-- Beside the card at `dy` below its top: on its left, or on its right when
+-- there's no room on the left (a card at the screen's left edge pushed the
+-- targets list on top of the card, GitHub #192). Anchored to the screen,
+-- not the card.
+local function BesideCard(f, card, dy)
+    local scale = card:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local left, top = card:GetLeft() * scale, card:GetTop() * scale - dy
+    local w = (f:GetWidth() or 0) * f:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    if left - 8 - w >= 0 or not (card.GetRight and card:GetRight()) then
+        f:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", left - 8, top)
+    else
+        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", card:GetRight() * scale + 8, top)
+    end
+end
+Buttons.BesideCard = BesideCard
+
 function Buttons.Place()
     if InCombat() then
         placePending = true -- secure buttons only move outside combat
@@ -777,8 +798,7 @@ function Buttons.Place()
         -- next to the card, but never anchored to it: a secure button anchored
         -- to a frame makes the game protect that frame, and the card could
         -- then no longer show or hide during combat
-        local scale = card:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        item:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", card:GetLeft() * scale - 8, card:GetTop() * scale)
+        BesideCard(item, card, 0)
     else
         item:SetPoint("CENTER", UIParent, "CENTER", -200, 0)
     end
@@ -787,8 +807,7 @@ function Buttons.Place()
     if tpos then
         box:SetPoint(tpos[1], UIParent, tpos[2], tpos[3], tpos[4])
     elseif card and card:GetLeft() and card:GetTop() then
-        local scale = card:GetEffectiveScale() / UIParent:GetEffectiveScale()
-        box:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", card:GetLeft() * scale - 8, card:GetTop() * scale - 52)
+        BesideCard(box, card, 52)
     else
         box:SetPoint("CENTER", UIParent, "CENTER", -200, -60)
     end

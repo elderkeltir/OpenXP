@@ -12,6 +12,17 @@ local BLUE = "|cFF5AB8FF"
 -- Newest first.
 Welcome.CHANGELOG = {
     {
+        version = "2.0.13", date = "2026-12",
+        changes = {
+            "Skyborne: dungeon guides (Scarlet Monastery and others) no longer show every step as done, because your race is now read correctly.",
+            "Targets list: when the card sits at the left edge of the screen, the list shows on its right side, and you can drag it by any row.",
+            "No more \"Kill Credit\" as a step title (Darnassus and others) before you have the quest.",
+            "Silithus: the scout quests for Rifleman Torrig, Marshal Bluewall, Kirika and the Scouring are left out, since Forever doesn't offer them.",
+            "Feralas: the Gordunni Brute marker is now north of the camp, where they are.",
+            "Horde 38-39 Alterac: Tarren Mill steps point to the chapel, Baron Vardus waits for Syndicate Personnel, Gol'dir's houses are named right, and Lord Aliden Perenolde is optional (his manor steps only show if you took the quest).",
+        },
+    },
+    {
         version = "2.0.12", date = "2026-12",
         changes = {
             "Map marker: a step with several stops (Theramore's hand-ins) now marks the stop you're on next, not its first one. The Black Shield hand-ins no longer show at the inn.",

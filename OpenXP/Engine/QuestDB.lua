@@ -125,10 +125,27 @@ local function Ender(ref, zone)
     end
 end
 
+-- The player's race id as our quest data counts it. Skyborne are 33
+-- (Alliance) and 34 (Horde) there, whatever id the client gives them: with
+-- the client's id every race-only quest looked like another race's, and a
+-- Skyborne's dungeon guides came up empty, all done (GitHub #190). A
+-- Skyborne who hasn't picked a side yet: nil (no race check).
+local SKYBORNE_ID = { Alliance = 33, Horde = 34 }
+local function PlayerRaceId()
+    if not UnitRace then return nil end
+    local _, file, id = UnitRace("player")
+    if file == "Skyborne" then
+        local side = UnitFactionGroup and UnitFactionGroup("player")
+        return SKYBORNE_ID[side]
+    end
+    return id
+end
+DB.PlayerRaceId = PlayerRaceId
+
 local raceBit
 local function ForRace(q)
     if q and q.requiredRaceIds then
-        local id = UnitRace and select(3, UnitRace("player"))
+        local id = PlayerRaceId()
         if not id then return true end
         for _, r in ipairs(q.requiredRaceIds) do
             if r == id then return true end
@@ -138,7 +155,7 @@ local function ForRace(q)
     local races = q and (q.requiredRaces or 0) or 0
     if races == 0 then return true end
     if not raceBit then
-        local id = UnitRace and select(3, UnitRace("player"))
+        local id = PlayerRaceId()
         raceBit = id and 2 ^ (id - 1) or 0
     end
     if raceBit == 0 or not bit then return true end
@@ -613,7 +630,10 @@ function DB.ObjectiveAction(questId, objIndex)
     if not list or #list == 0 then return nil end
     local npcs, objects = {}, {}
     for _, s in ipairs(list) do
-        if s.name then
+        -- the game's hidden "kill credit" NPCs ("Credit", "[DNT] Kill
+        -- Credit: ...") are no name to show: Darnassus said "Kill Credit"
+        -- for Eyes of the Sentinels (GitHub #189)
+        if s.name and not (s.name:find("Credit", 1, true) or s.name:find("[DNT]", 1, true)) then
             if s.kind == "NPC" then npcs[#npcs + 1] = s.name else objects[#objects + 1] = s.name end
         end
     end

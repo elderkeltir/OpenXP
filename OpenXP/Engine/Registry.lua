@@ -62,7 +62,8 @@ local function check(g, where)
             end
             checkFilter(here, goal.only)
         end
-        if not blocks then
+        local removed = step.when and step.when[1] and step.when[1][1] == "removed"
+        if not blocks and not removed then
             problem(here, "step has nothing to finish it (only hints)")
         end
     end

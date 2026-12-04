@@ -410,6 +410,9 @@ local CONDITIONS = {
     flightpath = function(c) return World.KnowsFlightPath(c.name) end,
     -- a quest the character can take now: not taken or done, level reached,
     -- and none of the quests that close it (closedBy) taken or done
+    -- a step taken out of a guide, kept in place so saved step numbers
+    -- don't move (2.0.13: quests Forever doesn't offer): never holds
+    removed = function() return false end,
     available = function(c)
         if Quests.IsOnQuest(c.quest) or Quests.IsTurnedIn(c.quest) then return false end
         if c.n and (OXP.Player.level or 1) < c.n then return false end
