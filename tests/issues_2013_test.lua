@@ -143,4 +143,19 @@ do
     t.eq(#game.errors, 0, "no Lua errors: " .. table.concat(game.errors, " | "))
 end
 
+------------------------------------------------------------------------
+print("-- #191: the walk west from Splintertree warns about the level 26-28 mobs by the road")
+do
+    local game, OXP = newGame({ faction = "Horde", race = "Scourge", class = "WARLOCK", level = 22 })
+    local g = guide(OXP, "21-23 Ashenvale & Silverpine Forest", "Horde")
+    local warned = false
+    for _, st in ipairs(g.steps) do
+        for _, x in ipairs(st) do
+            if x[1] == "text" and x.text:find("Right outside Splintertree", 1, true) then warned = true end
+        end
+    end
+    t.ok(warned, "the Va'xug step has the warning")
+    t.eq(#game.errors, 0, "no Lua errors: " .. table.concat(game.errors, " | "))
+end
+
 return t.fails

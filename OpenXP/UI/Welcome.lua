@@ -20,6 +20,7 @@ Welcome.CHANGELOG = {
             "Silithus: the scout quests for Rifleman Torrig, Marshal Bluewall, Kirika and the Scouring are left out, since Forever doesn't offer them.",
             "Feralas: the Gordunni Brute marker is now north of the camp, where they are.",
             "Horde 38-39 Alterac: Tarren Mill steps point to the chapel, Baron Vardus waits for Syndicate Personnel, Gol'dir's houses are named right, and Lord Aliden Perenolde is optional (his manor steps only show if you took the quest).",
+            "Horde 21-23 Ashenvale: a warning on the walk west from Splintertree Post, where the road passes level 26-28 bears, Stone Movers and Ghostpaw Alphas.",
         },
     },
     {

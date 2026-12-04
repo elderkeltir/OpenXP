@@ -16997,6 +16997,7 @@ OXP.AddGuides({
       {
         { "text", text = "|cOXP_FRIENDLY_Va'xug Firefure|r" },
         { "text", text = "On the way west, |cOXP_FRIENDLY_Va'xug Firefure|r is stuck in a ravine south of the main road, south-east of Astranaar. Shadowhorn Stags and Ashenvale Bears roam the woods all around it." },
+        { "text", text = "Careful: Right outside Splintertree the road runs between Elder Ashenvale Bears and Shadethicket Stone Movers (level 26) and Ghostpaw Alphas (28), with no safer way around. Stay on the road and keep moving until you're past Raynewood; the woods around Va'xug are your level." },
         { "goto", x = 40.4, y = 61.5, zone = "1440" },
         { "accept", quest = 98251, text = "Accept Never Coming Back" },
         { "target", name = "Va'xug Firefure" },
