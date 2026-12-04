@@ -16996,7 +16996,7 @@ OXP.AddGuides({
       },
       {
         { "text", text = "|cOXP_FRIENDLY_Va'xug Firefure|r" },
-        { "text", text = "On the way west, |cOXP_FRIENDLY_Va'xug Firefure|r is stuck in a ravine south of the main road, south-east of Astranaar. Shadowhorn Stags and Ashenvale Bears roam the woods all around it." },
+        { "text", text = "On the way west, |cOXP_FRIENDLY_Va'xug Firefure|r is stuck in a ravine south of the main road, south-east of Astranaar. Shadowhorn Stags and Ashenvale Bears roam the woods all around it.\nCareful: the first stretch of road west of Splintertree, as far as Raynewood Retreat, runs between mobs of level 25 to 28 (Elder Ashenvale Bears, Shadethicket Stone Movers and Ghostpaw Alphas beside the road, Felmusk satyrs to the north). Stay on the road, keep moving and don't stop to fight. Past Raynewood the mobs drop to your level." },
         { "goto", x = 40.4, y = 61.5, zone = "1440" },
         { "accept", quest = 98251, text = "Accept Never Coming Back" },
         { "target", name = "Va'xug Firefure" },
@@ -17022,7 +17022,7 @@ OXP.AddGuides({
       },
       {
         { "text", text = "Zoram'gar Outpost" },
-        { "text", text = "Head west along the main road across Ashenvale, past Astranaar (Alliance: keep to the road), to the coast. Zoram'gar Outpost is on the Zoram Strand in the north-west: |cOXP_FRIENDLY_Marukai|r, |cOXP_FRIENDLY_Mitsuwa|r and |cOXP_FRIENDLY_Karang Amakkar|r stand around it, the |cOXP_FRIENDLY_Warsong Runner|r beside the flight master. Its other quests are for the next visit, at 26." },
+        { "text", text = "Head west along the main road across Ashenvale, past Astranaar (Alliance: keep to the road), to the coast. Zoram'gar Outpost is on the Zoram Strand in the north-west: |cOXP_FRIENDLY_Marukai|r, |cOXP_FRIENDLY_Mitsuwa|r and |cOXP_FRIENDLY_Karang Amakkar|r stand around it, the |cOXP_FRIENDLY_Warsong Runner|r beside the flight master. Its other quests are for the next visit, at 26.\nComing from Splintertree? The road west is dangerous at your level as far as Raynewood Retreat (mobs of level 25 to 28 beside it): stay on the road and don't stop to fight." },
         { "goto", x = 12.24, y = 33.8, zone = "1440" },
         { "fp", name = "Zoram'gar Outpost", text = "Get the Zoram'gar Outpost flight path" },
         { "target", name = "Andruk" },
